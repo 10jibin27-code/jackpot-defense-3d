@@ -2,24 +2,37 @@
 
 슬롯 × 3D 타워 디펜스 웹게임. 빌드 과정 없는 정적 파일이라 그대로 올리면 됩니다.
 
+**라이브: https://game.trendtopichub.com**
+
 ## 파일 구성
 
 ```
-index.html        화면·스타일
+index.html        화면·스타일 (애드센스·OG·검색엔진 메타 포함)
 game.js           게임 로직 (Three.js)
 audio.js          Web Audio 효과음·배경음 (외부 음원 없음)
 thumb.png         링크 미리보기 이미지 (1200×630)
+privacy.html      개인정보처리방침
 vendor/           three.min.js 와 후처리(Bloom) 셰이더
+robots.txt        크롤링 허용 + sitemap 위치
+sitemap.xml       홈·개인정보처리방침 2개 URL
+ads.txt           AdSense 승인 판매자 정보 (ca-pub-2988340683154911)
 ```
 
-모든 경로가 상대 경로라서 루트에 두든 하위 폴더에 두든 동작합니다.
+## 배포 구성 (2026-11-29)
 
-## Vercel 배포 (예: game.trendtopichub.com)
+- GitHub: `10jibin27-code/jackpot-defense-3d` (공개) → Vercel 프로젝트 `jackpot-defense-3d` 자동 배포.
+  - Framework Preset **Other**, Build Command 없음, Output Directory 루트.
+- 도메인: 가비아 DNS `game` CNAME → Vercel 지정값. SSL 자동 발급, HTTP→HTTPS 308.
+- 검색: Google Search Console URL 접두어 속성(`https://game.trendtopichub.com/`) HTML 태그 소유확인,
+  `sitemap.xml` 제출 성공(2 URL), 홈 색인 생성 요청 완료.
 
-1. 이 폴더를 새 Git 저장소로 올리거나 `npx vercel` 로 폴더를 바로 배포합니다.
-   - Framework Preset: **Other**, Build Command: 비움, Output Directory: `.` (루트)
-2. Vercel 프로젝트 → Settings → Domains 에서 `game.trendtopichub.com` 추가
-3. DNS(도메인 관리처)에 Vercel이 안내하는 CNAME 레코드 추가 (`game` → `cname.vercel-dns.com`)
+## 광고
+
+- 애드센스 스크립트(`ca-pub-2988340683154911`)를 head에 넣고, 광고는 **게임 화면 아래 수동 슬롯** `jackpot-feed`(`data-ad-slot="2079616736"`)만 씁니다.
+- 이유: 자동 광고가 게임 시작 버튼과 보드 위에 겹쳐 눌리지 않는 문제가 있어, AdSense 사이트 설정에서
+  이 페이지만 자동 광고 제외(페이지 제외)로 두고 수동 슬롯으로 대체했습니다. 다른 서브도메인 설정은 그대로입니다.
+- `<body google-side-rail-overlap="false">`로 사이드레일 광고가 게임 영역을 덮지 않게 했습니다.
+- 광고를 숨기거나 가리는 CSS는 쓰지 않았습니다(정책 위반 방지).
 
 ## 저장·온라인 기능
 
@@ -31,5 +44,5 @@ vendor/           three.min.js 와 후처리(Bloom) 셰이더
 ## 참고
 
 - 글꼴은 Google Fonts(Black Han Sans, Gowun Dodum)에서 불러옵니다. 막힌 환경에서는 시스템 글꼴로 대체됩니다.
-- `og:image` 는 상대 경로(`thumb.png`)로 들어 있습니다. 카카오톡·페이스북 미리보기를 확실히 띄우려면
-  배포 후 `index.html` 의 `og:image` 를 `https://game.trendtopichub.com/thumb.png` 같은 절대 주소로 바꾸세요.
+- `og:image`·`twitter:image`·`og:url`·`canonical`은 `https://game.trendtopichub.com/...` 절대 주소입니다.
+- 검색엔진 소유확인 메타(`google-site-verification`)를 지우면 Search Console 속성이 해제되니 삭제하지 마세요.
