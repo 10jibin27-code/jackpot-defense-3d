@@ -957,18 +957,22 @@ dialog.neo .sub{color:#e3ccff}
 .nbgx:hover{border-color:var(--gold);color:var(--gold)}
 @media(max-width:520px){.nbg{flex-wrap:wrap;gap:8px;position:relative;padding-right:40px}.nbg>div{flex:1 1 100%}.nbg .btn2{flex:1 1 auto;min-width:0}.nbgx{position:absolute;right:8px;top:8px}}
 </style>
+<link rel="stylesheet" href="v10.css">
 </head>
 <body class="scr-lobby" google-side-rail-overlap="false">
 <div class="wrap">
-<header>
-  <div class="ttlw"><h1>잭팟 디펜스<small>3D</small></h1><p class="sub"><span id="titleL" class="ttl"></span><span id="modeL">메인 화면</span></p></div>
+<header class="hud">
+  <div class="hudL"><div class="crest" aria-hidden="true">7</div>
+    <div class="ttlw"><h1>잭팟 디펜스<small>3D</small></h1><p class="sub"><span id="titleL" class="ttl"></span><span id="modeL">메인 화면</span></p></div>
+  </div>
   <div class="stats">
+    <div class="stat starS"><span>별</span><b id="sStar">0</b></div>
     <div class="stat chipS"><span>골드 칩</span><b id="sChip">0</b></div>
     <div class="stat coin"><span>코인</span><b id="sCoin">0</b></div>
     <div class="stat life"><span>라이프</span><b id="sLife">0</b></div>
     <div class="stat wave"><span>웨이브</span><b id="sWave">0</b></div>
     <div class="stat score"><span>점수</span><b id="sScore">0</b></div>
-    <div class="stat best"><span>최고 점수</span><b id="sBest">0</b></div>
+    <div class="stat best"><span>최고</span><b id="sBest">0</b></div>
     <div class="hact"><button id="muteB" class="hb mute" aria-pressed="false" aria-label="소리 끄기">🔊</button><button id="lobbyB" class="hb" hidden>로비</button><button id="setB" class="hb" aria-expanded="false" aria-controls="setP">설정</button></div>
   </div>
   <div class="setp" id="setP" hidden>
@@ -979,25 +983,22 @@ dialog.neo .sub{color:#e3ccff}
 
 <!-- ============ 로비 ============ -->
 <section class="lobby" id="lobby">
-  <nav class="ltabs" id="ltabs" role="tablist" aria-label="로비 메뉴">
-    <button data-tab="play" class="on" role="tab" aria-selected="true"><span>플레이</span><i class="dot" hidden></i></button>
-    <button data-tab="city" role="tab" aria-selected="false"><span>잭팟 시티</span><i class="dot" hidden></i></button>
-    <button data-tab="shop" role="tab" aria-selected="false"><span>상점·캡슐</span></button>
-    <button data-tab="dealer" role="tab" aria-selected="false"><span>딜러·도감</span></button>
-    <button data-tab="raid" role="tab" aria-selected="false"><span>레이드·패스</span><i class="dot" hidden></i></button>
-    <button data-tab="multi" role="tab" aria-selected="false"><span>멀티</span></button>
-    <button data-tab="estate" role="tab" aria-selected="false"><span>카지노 영지</span><i class="dot" hidden></i></button>
-  </nav>
   <div class="lpane on" data-pane="play" role="tabpanel">
-    <div class="nbg" id="nbGuide" hidden><div><b>처음이라면 스테이지 1-1부터</b><span>5~8웨이브면 한 판이 끝나요. 스핀 → 타워 배치 → 웨이브, 이 세 가지만 기억하세요.</span></div><button class="btn2" id="nbGo">1-1 시작</button><button class="nbgx" id="nbX" type="button" aria-label="안내 닫기">✕</button></div>
-    <div class="lgrid play">
-      <div class="card playcard"><div id="playC"></div></div>
-      <div class="lcol">
-        <div class="card"><h3>출석 체크 · 일일 미션</h3><div id="attC"></div></div>
-        <div class="card"><h3>이벤트</h3><div id="evtC"></div></div>
+    <div class="nbg" id="nbGuide" hidden><div><b>처음이라면 스테이지 1-1부터</b><span>스핀 → 타워 배치 → 웨이브, 세 동작이면 한 판이 끝나요.</span></div><button class="btn2" id="nbGo">1-1 시작</button><button class="nbgx" id="nbX" type="button" aria-label="안내 닫기">✕</button></div>
+    <div class="playWrap">
+      <div class="heroStage" id="heroStage">
+        <canvas id="pv" aria-hidden="true"></canvas>
+        <div class="heroArt" aria-hidden="true"></div>
+        <div class="heroScrim" aria-hidden="true"></div>
+        <div id="playC"></div>
       </div>
-      <div class="card wide"><h3>커뮤니티 맵</h3><div id="mapsC"></div></div>
+      <aside class="sideRail">
+        <div class="panel missionP"><h3>오늘의 미션</h3><div id="attC"></div></div>
+        <div class="panel evtP"><h3>이벤트</h3><div id="evtC"></div></div>
+      </aside>
     </div>
+    <div class="playDetail" id="playD"></div>
+    <details class="panel mapsPanel" style="margin-top:12px"><summary style="cursor:pointer;font:400 13px/1.4 'Gowun Dodum',sans-serif;color:var(--v10-dim)">커뮤니티 맵 둘러보기</summary><div id="mapsC" style="margin-top:8px"></div></details>
   </div>
   <div class="lpane" data-pane="shop" role="tabpanel">
     <div class="lgrid two"><div class="card"><h3>골드 칩 상점</h3><div id="shopC"></div></div><div class="card"><h3>럭키 캡슐</h3><div id="capC"></div></div></div>
@@ -1067,6 +1068,41 @@ dialog.neo .sub{color:#e3ccff}
     <div id="estC"></div><div id="streetC" hidden></div>
   </div>
 </section>
+<!-- ============ 하단 도킹 탭바 ============ -->
+<nav class="dock" id="ltabs" role="tablist" aria-label="로비 매뉴">
+  <button data-tab="city" role="tab" aria-selected="false" aria-label="잭팟 시티">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V9l4-2v14M20 21V9l-4-2v14M4 9l8-5 8 5M9 21v-5h6v5"/><path d="M7 12h.01M17 12h.01M7 15h.01M17 15h.01"/></svg>
+    <span>시티</span><i class="dot" hidden></i>
+  </button>
+  <button data-tab="shop" role="tab" aria-selected="false" aria-label="상점·캡슬">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l1.5 11a2 2 0 0 1-2 2.2H6.5a2 2 0 0 1-2-2.2L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+    <span>상점</span>
+  </button>
+  <button data-tab="play" class="on main" role="tab" aria-selected="true" aria-label="전토">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 3.5h5l2 5-3 2 5 5 2-3 5 2v5h-5l-9-9-2-7Z"/><path d="M14.5 4.5 20 10"/></svg>
+    <span>전토</span><i class="dot" hidden></i>
+  </button>
+  <button data-tab="dealer" role="tab" aria-selected="false" aria-label="달러·도감">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="m12 8 1.8 3.6 3.7.5-2.7 2.6.6 3.8L12 16.7 8.6 18.5l.6-3.8L6.5 12.1l3.7-.5Z"/></svg>
+    <span>달러</span>
+  </button>
+  <button data-tab="more" role="tab" aria-selected="false" aria-label="더보기">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/><path d="M5 6h14M5 18h14" opacity=".55"/></svg>
+    <span>더보기</span><i class="dot" id="moreDot" hidden></i>
+  </button>
+</nav>
+<div class="sheetWrap" id="moreSheet">
+  <div class="sheetBd" id="moreBd"></div>
+  <div class="sheet" role="dialog" aria-label="더보기">
+    <button class="sheetX" id="moreX" aria-label="닫기">✕</button>
+    <h3>더보기</h3>
+    <div class="sheetGrid">
+      <button data-tab="raid"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 20 6v6c0 5-3.4 8.2-8 9.5-4.6-1.3-8-4.5-8-9.5V6l8-3.5Z"/><path d="m9 12 2 2 4-4"/></svg><b>레드·패스</b><small>주간 레이드</small></button>
+      <button data-tab="multi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c0-3 2.2-5 5-5s5 2 5 5M14 20c0-2.4 1.6-4 3.6-4 1.9 0 3.4 1.5 3.4 4"/></svg><b>멀티</b><small>대전·협동</small></button>
+      <button data-tab="estate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M6 20V9l6-4 6 4v11"/><path d="M10 20v-5h4v5M4 9h16"/></svg><b>카지노 영지</b><small>방치 재화</small></button>
+    </div>
+  </div>
+</div>
 <!-- ============ 인게임 ============ -->
 <main class="cab" id="cab">
   <section class="board">
