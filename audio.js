@@ -70,7 +70,13 @@ const SX={
     (boss?[45,52,57,60,63]:[55,62,67,71,74]).forEach(n=>osc({type:'sawtooth',f:N(n),t:t+.55,a:.02,d:.55,v:.055,lp:boss?900:2600,det:(Math.random()-.5)*14}));osc({f:boss?55:98,f2:boss?38:70,t:t+.55,d:.5,v:.45})},
   waveClear(){const t=now();[67,71,74,79,83].forEach((n,i)=>bell(N(n),t+i*.08,.8,.09));coinS(1,t+.4)},
   skill(i){if(i===0)this.boom(true);else if(i===1){const t=now();for(let k=0;k<16;k++)coinS(Math.pow(2,(k%8)/12),t+k*.06)}else{osc({f:900,f2:90,d:1,v:.12});noise({f:4000,f2:300,q:2,d:.9,v:.08})}},
-  gameOver(){const t=now();[55,54,53].forEach((n,i)=>osc({type:'sawtooth',f:N(n),t:t+i*.42,a:.03,d:.36,v:.09,lp:1100}));osc({type:'sawtooth',f:N(52),t:t+1.26,a:.03,d:1.3,v:.09,lp:1100,vib:6})}};
+  gameOver(){const t=now();[55,54,53].forEach((n,i)=>osc({type:'sawtooth',f:N(n),t:t+i*.42,a:.03,d:.36,v:.09,lp:1100}));osc({type:'sawtooth',f:N(52),t:t+1.26,a:.03,d:1.3,v:.09,lp:1100,vib:6})},
+  // v12 · 로그라이크 무기·카드
+  rlOffer(){const t=now();[72,76,79].forEach((n,i)=>bell(N(n),t+i*.06,.5,.06));noise({f:5200,q:.8,a:.02,d:.3,v:.04})},
+  rlPick(){const t=now();[60,64,67,72].forEach((n,i)=>osc({type:'square',f:N(n),t:t+i*.055,d:.13,v:.04,lp:3200}));bell(N(84),t+.2,.7,.09);coinS(1,t+.26)},
+  flame(){if(!th('flame',110))return;noise({ft:'lowpass',f:1300,f2:420,d:.42,v:.13});noise({f:3400,q:.6,d:.22,v:.05})},
+  chain(){if(!th('chain',90))return;noise({f:7200,q:1.4,d:.08,v:.11});osc({type:'sawtooth',f:1900,f2:280,d:.2,v:.05,lp:4200,q:4});osc({f:120,f2:60,d:.12,v:.14})},
+  laser(){if(!th('laser',120))return;osc({type:'sawtooth',f:3200,f2:520,d:.24,v:.045,lp:5200,q:5});osc({f:880,f2:180,d:.22,v:.06});noise({f:5000,q:.7,d:.16,v:.05})}};
 const sfx={};for(const k of Object.keys(SX))sfx[k]=(...a)=>{if(!ctx||!sfxOn||muted)return;try{SX[k](...a)}catch(e){}};
 // ---- 생성형 라운지 재즈 ----
 const MUS={tempo:96,step:0,next:0,level:0,timer:null};
