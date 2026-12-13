@@ -365,3 +365,81 @@ body.scr-game #playD{display:none}
   #cityPane .cmap svg{max-height:min(52vh,420px)}
   #cityPane .cmap{min-height:0}
 }
+
+/* ==========================================================================
+   v12 · A안 ① 웨이브 3택 로그라이크 카드 (스테이지 안쪽에만 뜬다 → HUD·애드센스 미간섭)
+   ========================================================================== */
+.rlp{position:absolute;inset:0;z-index:7;display:grid;place-items:center;padding:10px;
+  /* backdrop-filter는 WebGL 캔버스 위에서 저사양·소프트웨어 렌더러에 큰 비용 → 불투명 스크림으로 대체 */
+  background:radial-gradient(80% 80% at 50% 40%,rgba(10,7,15,.93),rgba(3,2,5,.97))}
+.rlp[hidden]{display:none!important}
+.rlIn{width:100%;max-width:720px;display:flex;flex-direction:column;gap:8px;padding:12px 12px 10px;border-radius:16px;
+  background:linear-gradient(180deg,rgba(30,18,26,.97),rgba(10,8,12,.98));border:1px solid rgba(232,184,74,.42);
+  box-shadow:0 24px 60px rgba(0,0,0,.7),inset 0 0 60px rgba(232,184,74,.06)}
+.rlHead{text-align:center}
+.rlHead .k{display:inline-block;font:400 10px/1 "Black Han Sans",sans-serif;letter-spacing:.22em;color:#ffe6a8;
+  padding:3px 9px;border-radius:999px;border:1px solid rgba(232,184,74,.45);background:rgba(90,15,30,.55)}
+.rlHead b{display:block;margin:6px 0 3px;font:400 clamp(18px,2.4vw,24px)/1.1 "Black Han Sans",sans-serif;color:#fff8e6;
+  text-shadow:0 2px 0 rgba(0,0,0,.5),0 0 18px rgba(232,184,74,.35)}
+.rlHead p{margin:0;font-size:11.5px;color:#bfae94}
+.rlCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rlc{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 8px 8px;border-radius:14px;
+  background:linear-gradient(180deg,rgba(28,20,34,.95),rgba(10,8,14,.98));border:1px solid rgba(232,184,74,.35);
+  border-color:color-mix(in srgb,var(--rc) 45%,transparent);
+  color:var(--v10-ivory);text-align:center;overflow:hidden;transition:transform .12s,border-color .15s,box-shadow .15s}
+.rlc::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(70% 55% at 50% 0%,rgba(255,255,255,.06),transparent 70%);
+  background:radial-gradient(70% 55% at 50% 0%,color-mix(in srgb,var(--rc) 26%,transparent),transparent 70%)}
+.rlc:hover,.rlc:focus-visible{transform:translateY(-2px);border-color:var(--rc);box-shadow:0 10px 26px rgba(0,0,0,.55)}
+.rlc .i{position:relative;font-size:26px;line-height:1;filter:drop-shadow(0 0 10px var(--rc))}
+.rlc b{position:relative;font:400 14px/1.15 "Black Han Sans",sans-serif;color:#fff8e6}
+.rlc em{position:relative;font-style:normal;font:400 10px/1 "Black Han Sans",sans-serif;color:var(--rc);letter-spacing:.04em}
+.rlc p{position:relative;margin:0;font-size:11px;color:#c9bba4;line-height:1.35}
+.rlc .pips{position:relative;font-size:8px;letter-spacing:1px;color:var(--rc);opacity:.85}
+.rlFoot{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:#a99a82}
+.rlFoot button{min-height:34px;padding:0 12px;border-radius:10px;background:rgba(12,10,14,.7);border:1px solid rgba(232,184,74,.3);color:#d8c8ae;font-size:12px}
+/* 인게임 HUD의 보유 강화 칩 */
+.trk .chip.rlc{color:#fff8e6;border-color:rgba(232,184,74,.4);border-color:color-mix(in srgb,var(--rc) 55%,transparent);
+  background:rgba(255,255,255,.04);background:color-mix(in srgb,var(--rc) 14%,transparent)}
+.trk .chip.rlc em{color:#ffe6a8}
+@media(max-width:620px){
+  .rlp{padding:6px}
+  .rlIn{padding:10px 9px 8px;gap:6px;border-radius:14px}
+  .rlHead p{display:none}
+  .rlHead b{font-size:17px;margin:3px 0 0}
+  .rlCards{grid-template-columns:minmax(0,1fr);gap:5px}
+  .rlc{flex-direction:row;align-items:center;justify-content:flex-start;gap:7px;padding:7px 9px;text-align:left}
+  .rlc .i{font-size:20px;flex:none;width:24px}
+  .rlc b{font-size:13px;flex:none}
+  .rlc em{flex:none;font-size:9px}
+  .rlc p{flex:1 1 auto;min-width:0;font-size:10.5px}
+  .rlc .pips{flex:none;font-size:7px;letter-spacing:.5px}
+  .rlFoot{font-size:10px}
+  .rlFoot button{min-height:30px;font-size:11px}
+}
+
+/* ==========================================================================
+   v12 · A안 ② 로비 영구 강화 카드
+   ========================================================================== */
+.permC .pb{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 6px;font-size:11.5px;color:var(--v10-dim);line-height:1.35}
+.permC .pb b{font:400 16px/1 "Black Han Sans",sans-serif;color:#ffe6a8;white-space:nowrap}
+.pmRow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:7px 0;border-top:1px dashed rgba(232,184,74,.16)}
+.pmRow:first-of-type{border-top:0;padding-top:0}
+.pmRow .pi b{display:block;font:400 13px/1.2 "Black Han Sans",sans-serif;color:var(--v10-ivory)}
+.pmRow .pi b em{font-style:normal;color:var(--v10-gold);font-size:11px;margin-left:5px}
+.pmRow .pi span{display:block;font-size:11px;color:var(--v10-dim);line-height:1.35;margin-top:2px}
+.pmRow .pi i{display:block;margin-top:4px;font-size:8px;letter-spacing:1.5px;color:var(--v10-gold);opacity:.8;font-style:normal}
+.pmRow button{min-width:84px;min-height:38px;padding:0 10px;border-radius:10px;font:400 12px/1 "Black Han Sans",sans-serif;
+  background:linear-gradient(180deg,#f3cf6b,#b8801e);color:#2b1204;border:1px solid #ffe39a;white-space:nowrap}
+.pmRow button:disabled{background:rgba(20,16,20,.8);color:#8d8172;border-color:rgba(232,184,74,.18)}
+.permC .note2{margin:8px 0 0;font-size:11px;color:var(--v10-dim)}
+@media(max-width:640px){
+  .pmRow{gap:6px}
+  .pmRow .pi span{font-size:10.5px}
+  .pmRow button{min-width:74px;min-height:34px;font-size:11px}
+}
+
+/* 종료 화면 영구 코인 정산(같은 줄에 이어 붙임) */
+.over .depl .perm{color:#ffe6a8}
+.over .depl .perm b{color:#fff3c4}
+.over .depl .perm small{color:#c9bba4}

@@ -957,7 +957,7 @@ dialog.neo .sub{color:#e3ccff}
 .nbgx:hover{border-color:var(--gold);color:var(--gold)}
 @media(max-width:520px){.nbg{flex-wrap:wrap;gap:8px;position:relative;padding-right:40px}.nbg>div{flex:1 1 100%}.nbg .btn2{flex:1 1 auto;min-width:0}.nbgx{position:absolute;right:8px;top:8px}}
 </style>
-<link rel="stylesheet" href="v10.css">
+<link rel="stylesheet" href="v10.css?v=20261212a">
 </head>
 <body class="scr-lobby" google-side-rail-overlap="false">
 <div class="wrap">
@@ -1001,7 +1001,8 @@ dialog.neo .sub{color:#e3ccff}
     <details class="panel mapsPanel" style="margin-top:12px"><summary style="cursor:pointer;font:400 13px/1.4 'Gowun Dodum',sans-serif;color:var(--v10-dim)">커뮤니티 맵 둘러보기</summary><div id="mapsC" style="margin-top:8px"></div></details>
   </div>
   <div class="lpane" data-pane="shop" role="tabpanel">
-    <div class="lgrid two"><div class="card"><h3>골드 칩 상점</h3><div id="shopC"></div></div><div class="card"><h3>럭키 캡슐</h3><div id="capC"></div></div></div>
+    <div class="lgrid two"><div class="card"><h3>골드 칩 상점</h3><div id="shopC"></div></div><div class="card"><h3>럭키 캡슐</h3><div id="capC"></div></div>
+      <div class="card permC"><h3>영구 강화 <small>💎 영구 코인</small></h3><div class="pb"><span>게임 오버·클리어 때 남은 코인의 50%가 영구 코인으로 쌓여요</span><b id="pBank">0</b></div><div id="permC"></div></div></div>
   </div>
   <div class="lpane" data-pane="dealer" role="tabpanel">
     <div class="lgrid two">
@@ -1126,6 +1127,11 @@ dialog.neo .sub{color:#e3ccff}
         <div class="cam"><button id="zin">확대</button><button id="zout">축소</button><button id="cres">시점 초기화</button></div>
       </div>
       <div class="infoW" id="infoW" hidden><button class="infoX" id="infoX" aria-label="정보 닫기">닫기</button><div class="info" id="info"></div></div>
+      <div class="rlp" id="rl" hidden><div class="rlIn">
+        <div class="rlHead"><span class="k">WAVE CLEAR</span><b>강화 카드 선택</b><p>3장 중 1장 — 고른 강화는 이번 판 내내 쌓여요 · 숫자키 1·2·3</p></div>
+        <div class="rlCards" id="rlCards"></div>
+        <div class="rlFoot"><span id="rlLv"></span><button id="rlSkip">건너뛰기</button></div>
+      </div></div>
       <div class="over" id="over" hidden></div>
     </div>
     <div class="strip">
@@ -1198,7 +1204,7 @@ dialog.neo .sub{color:#e3ccff}
 <script src="vendor/RenderPass.js"></script>
 <script src="vendor/ShaderPass.js"></script>
 <script src="vendor/UnrealBloomPass.js"></script>
-<script src="audio.js"></script>
-<script src="game.js"></script>
+<script src="audio.js?v=20261212a"></script>
+<script src="game.js?v=20261212a"></script>
 </body>
 </html>

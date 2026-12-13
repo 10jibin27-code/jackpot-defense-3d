@@ -134,7 +134,8 @@ const COS={
   'outfit:white':{cat:'outfit',n:'화이트 턱시도',rar:'c',col:0xf2efe6,sw:'#f2efe6'},'outfit:red':{cat:'outfit',n:'레드 수트',rar:'c',col:0x8a1020,sw:'#8a1020'},'outfit:purple':{cat:'outfit',n:'퍼플 벨벳',rar:'r',col:0x4a2070,sw:'#4a2070'},
   'outfit:gold':{cat:'outfit',n:'골드 라메',rar:'l',col:0xc9a030,metal:1,sw:'linear-gradient(135deg,#fff6c4,#c9a030,#7a5a10)'},'outfit:hanbok':{cat:'outfit',n:'설빔 딜러',rar:'e',ev:'seol27',cost:20,col:0x2f6fd6,sw:'linear-gradient(#ff6b85 50%,#2f6fd6 50%)'}};
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function defMeta(){return{stars:{},best:0,chips:0,att:{day:0,last:''},miss:{date:'',list:[],claimed:[],bonus:false},season:{id:'',xp:0,claimed:[]},own:{dealers:['classic'],felts:['green'],titles:[],cos:[]},sel:{dealer:'classic',felt:'green',title:'',cos:{chip:'',reel:'',card:'',base:'',outfit:''}},club:'',lastSeen:0,myMaps:[],ts:0,prog:0,tutDone:false,stakes:{},codex:[],ach:[],tot:{kills:0,jackpots:0,megas:0,games:0,mythics:0,maps:0,raids:0,bosses:0},streak:{n:0,last:''},lang:'ko',runs:[],up:{inv:0,gear:0},cap:{n:0,l:0,t:0},tok:{},cg:{week:'',claimed:[]},comeback:'',mutw:'',sv:6,war:{army:{g:0,s:0,t:0,a:0},own:[58],hq:[],cd:{},lastCA:0,shield:0,log:[]},city:{funds:600,g:[],ring:6,t:0,first:true},stg:{s:{},ch:[],sel:'1-1'},est:{b:{bank:0,lab:0,forge:0,vip:0},rs:{coin:0,crit:0,jp:0,fv:0},fg:{fruit:0,metal:0,seven:0},zones:[],bankT:0,taxT:0,bonus:{gear:0,nudge:0}}}}
+const PERM_MAX={dmg:12,rate:12,coin:12}; // 영구 강화 상한 (cleanMeta에서도 쓰므로 데이터 블록에 둔다)
+function defMeta(){return{stars:{},best:0,chips:0,att:{day:0,last:''},miss:{date:'',list:[],claimed:[],bonus:false},season:{id:'',xp:0,claimed:[]},own:{dealers:['classic'],felts:['green'],titles:[],cos:[]},sel:{dealer:'classic',felt:'green',title:'',cos:{chip:'',reel:'',card:'',base:'',outfit:''}},club:'',lastSeen:0,myMaps:[],ts:0,prog:0,tutDone:false,stakes:{},codex:[],ach:[],tot:{kills:0,jackpots:0,megas:0,games:0,mythics:0,maps:0,raids:0,bosses:0},streak:{n:0,last:''},lang:'ko',runs:[],up:{inv:0,gear:0},cap:{n:0,l:0,t:0},tok:{},cg:{week:'',claimed:[]},comeback:'',mutw:'',sv:7,war:{army:{g:0,s:0,t:0,a:0},own:[58],hq:[],cd:{},lastCA:0,shield:0,log:[]},city:{funds:600,g:[],ring:6,t:0,first:true},stg:{s:{},ch:[],sel:'1-1'},est:{b:{bank:0,lab:0,forge:0,vip:0},rs:{coin:0,crit:0,jp:0,fv:0},fg:{fruit:0,metal:0,seven:0},zones:[],bankT:0,taxT:0,bonus:{gear:0,nudge:0}},bank:0,perm:{dmg:0,rate:0,coin:0}}}
 function cleanMeta(x){const d=defMeta();if(!x||typeof x!=='object')return d;const num=(v,a=0,b=1e15)=>Math.max(a,Math.min(b,Number(v)||0)),str=(v,n=40)=>typeof v==='string'?v.slice(0,n):'';
   for(const m of MAPS)d.stars[m.id]=num(x.stars&&x.stars[m.id],0,3);d.best=num(x.best);d.chips=Math.floor(num(x.chips));
   if(x.att){d.att.day=Math.floor(num(x.att.day,0,7));d.att.last=str(x.att.last,10)}
@@ -143,7 +144,8 @@ function cleanMeta(x){const d=defMeta();if(!x||typeof x!=='object')return d;cons
   if(x.season){d.season.id=str(x.season.id,7);d.season.xp=num(x.season.xp);d.season.claimed=(Array.isArray(x.season.claimed)?x.season.claimed:[]).filter(i=>Number.isInteger(i)&&i>=0&&i<SEASON_RW.length)}
   if(x.own){const f=(a,o)=>(Array.isArray(a)?a:[]).filter(k=>typeof k==='string'&&o[k]);d.own.dealers=[...new Set(['classic',...f(x.own.dealers,DEALERS)])];d.own.felts=[...new Set(['green',...f(x.own.felts,FELTS)])];d.own.titles=[...new Set(f(x.own.titles,TITLES))];d.own.cos=[...new Set(f(x.own.cos,COS))].filter(k=>COS[k].cat!=='felt')}
   if(x.sel){if(d.own.dealers.includes(x.sel.dealer))d.sel.dealer=x.sel.dealer;if(d.own.felts.includes(x.sel.felt))d.sel.felt=x.sel.felt;if(d.own.titles.includes(x.sel.title))d.sel.title=x.sel.title}
-  d.club=cleanClub(x.club);d.lastSeen=num(x.lastSeen);d.ts=num(x.ts);
+  d.club=cleanClub(x.club);d.lastSeen=num(x.lastSeen);d.ts=num(x.ts);d.bank=Math.floor(num(x.bank,0,1e12));
+  if(x.perm&&typeof x.perm==='object')for(const k of Object.keys(d.perm))d.perm[k]=Math.min(PERM_MAX[k]||0,Math.floor(num(x.perm[k],0,99)));
   d.myMaps=(Array.isArray(x.myMaps)?x.myMaps:[]).filter(m=>m&&decMap(m.code)).slice(0,6).map(m=>({n:str(m.n,16)||'내 맵',code:str(m.code,40)}));extMeta(x,d);return d}
 function extMeta(x,d){const num=v=>Math.max(0,Number(v)||0);d.prog=Math.min(999,Math.floor(num(x.prog)));d.tutDone=x.tutDone===true;
   if(x.stakes&&typeof x.stakes==='object')for(const m of MAPS){const v=x.stakes[m.id];if(Number.isInteger(v)&&v>=0&&v<=8)d.stakes[m.id]=v}
@@ -170,11 +172,19 @@ function validPts(pts){if(!Array.isArray(pts)||!pts.length)return{ok:false,msg:'
 const encMap=pts=>'JPD1-'+pts.map(([c,r])=>c.toString(36)+r.toString(36)).join('');
 function decMap(code){const t=String(code||'').trim();if(!/^JPD1-(?:[0-9ab][0-7]){2,16}$/i.test(t))return null;const q=t.slice(5).toLowerCase(),pts=[];for(let i=0;i<q.length;i+=2)pts.push([parseInt(q[i],36),parseInt(q[i+1],36)]);return validPts(pts).ok?pts:null}
 function mapFromPts(pts,name){const[c,r]=pts[0],e=c===0?[-1,r]:c===COLS-1?[COLS,r]:r===0?[c,-1]:[c,ROWS];return{id:'custom',custom:true,n:name||'커스텀 맵',goal:20,need:0,wp:[e,...pts]}}
-let P=defMeta();try{P=cleanMeta(JSON.parse(localStorage.getItem('jpd3-meta')||'null'))}catch(e){}
+// 저장 키 버전 관리 — 파싱 실패·구버전·손상된 값은 기본값으로 복구하고, 직전 정상본을 .bak에 남긴다
+const SAVE_KEY='jpd3-meta',SAVE_BAK='jpd3-meta.bak',SAVE_VER=7;
+function readSave(k){try{const raw=localStorage.getItem(k);if(!raw)return null;const o=JSON.parse(raw);return o&&typeof o==='object'?o:null}catch(e){return null}}
+function loadMeta(){let raw=readSave(SAVE_KEY),from='main';if(!raw){raw=readSave(SAVE_BAK);from='bak'}
+  if(!raw){try{const bad=localStorage.getItem(SAVE_KEY);if(bad)localStorage.setItem(SAVE_KEY+'.corrupt',bad.slice(0,4000))}catch(e){}return defMeta()}
+  let d;try{d=cleanMeta(raw)}catch(e){d=defMeta();from='reset';try{console.warn('[jpd] save reset:',e&&e.message)}catch(_e){}}
+  if(from==='bak'){try{localStorage.setItem(SAVE_KEY,JSON.stringify(d))}catch(e){}}
+  return d}
+let P=loadMeta();
 const totalStars=()=>MAPS.reduce((a,m)=>a+(Math.min(3,+P.stars[m.id]||0)),0);
 const perk=k=>totalStars()>=PERKS.find(p=>p.k===k).need;
 let USER=null,DB=null,ROOM=null,UID=null;
-function saveMeta(){P.ts=Date.now();try{localStorage.setItem('jpd3-meta',JSON.stringify(P))}catch(e){}
+function saveMeta(){P.ts=Date.now();P.sv=SAVE_VER;let s='';try{s=JSON.stringify(P);const prev=localStorage.getItem(SAVE_KEY);if(prev&&prev!==s)localStorage.setItem(SAVE_BAK,prev);localStorage.setItem(SAVE_KEY,s)}catch(e){}
   if(DB&&UID)DB.doc('data/users/'+UID+'/meta').set(JSON.parse(JSON.stringify(P))).catch(()=>{})}
 let svT=0;function saveSoon(){clearTimeout(svT);svT=setTimeout(saveMeta,1500)}
 
@@ -382,6 +392,7 @@ const sun=new THREE.DirectionalLight(0xffe2b0,.98);sun.position.set(-6,12,7);sun
 const rim=new THREE.DirectionalLight(0xff5f9a,.55);rim.position.set(2,5,-10);scene.add(rim);
 const fillL=new THREE.DirectionalLight(0x8fb4ff,.3);fillL.position.set(8,6,-5);scene.add(fillL);
 const lamp=new THREE.PointLight(0xffcf8a,.42,20);lamp.position.set(0,6.2,0);scene.add(lamp);
+const RLL=new THREE.PointLight(0xffffff,0,13,2);RLL.position.set(0,1,0);scene.add(RLL); // v12 로그라이크 무기 플래시(처음부터 존재 → 셰이더 재컴파일 없음)
 { // 테이블 위 펜던트 램프 3개 + 빛 웅덩이
   for(const lx of[-3.6,0,3.6]){
     const sp=new THREE.SpotLight(0xffe0b0,.5,16,.85,.6,1);sp.position.set(lx,5.2,0);sp.target.position.set(lx,0,0);scene.add(sp);scene.add(sp.target);
@@ -529,11 +540,13 @@ function newRun(mode,mapIdx){clearScene();const daily=mode==='daily',raid=mode==
   const seed=daily?hashStr('jpd-'+today):raid?hashStr('raid-'+weekId):(Math.random()*4294967296)>>>0;
   RS=mulberry(seed^0x51);RC=mulberry(seed^0xC4);RL=mulberry(seed^0x77);
   setMap(mapIdx);
-  S={mode,daily,raid,mut:mode==='mut'?MUT.id:null,raidT:120,raidDmg:0,mt:1,stats:{kills:0,jackpots:0,megas:0,mythics:0,maxCombo:0},mapIdx,seed,coins:(raid?250:70)+(perk('coin')?30:0),life:20+(perk('life')?5:0),wave:0,score:0,leaks:0,cleared:false,runStars:0,towers:[],enemies:[],shots:[],fx:[],fl:[],inv:[],ginv:[],sel:null,pick:null,
+  S={mode,daily,raid,mut:mode==='mut'?MUT.id:null,raidT:120,raidDmg:0,mt:1,stats:{kills:0,jackpots:0,megas:0,mythics:0,maxCombo:0},mapIdx,seed,coins:(raid?250:70)+(perk('coin')?30:0)+permLv('coin')*5,life:20+(perk('life')?5:0),wave:0,score:0,leaks:0,cleared:false,runStars:0,towers:[],enemies:[],shots:[],fx:[],fl:[],inv:[],ginv:[],sel:null,pick:null,
     slot:'idle',reels:['seven','bell','cherry'],hold:[false,false,false],canHold:false,tokens:2,maxTok:5,
     q:[],qt:0,on:false,paused:false,speed:1,over:false,hover:null,shake:0,mega:0,ev:null,rule:null,freeze:0,
-    up:{luck:0,power:0,disc:0,vault:0},ticket:false,combo:0,comboT:0,hitstop:0,bulbFlash:0,lastLife:0,charms:[],syn:{},pendingAtk:[],hero:null,cds:[0,0,0],fever:{m:0,t:0,ready:false},mythRdy:[]};
+    up:{luck:0,power:0,disc:0,vault:0},ticket:false,combo:0,comboT:0,hitstop:0,bulbFlash:0,lastLife:0,charms:[],syn:{},pendingAtk:[],hero:null,cds:[0,0,0],fever:{m:0,t:0,ready:false},mythRdy:[],
+    rl:{flame:0,chain:0,laser:0,crit:0,power:0,rapid:0},rlT:{flame:0,chain:0,laser:0},rlPick:false,rlOpts:[],rlBuild:[],banked:false,bankedN:0};
   S.stake=(mode==='normal'&&typeof mapIdx!=='object')?Math.min(8,startStake):0;if(S.stake>=2)S.coins-=20;if(S.stake>=7)S.life=10;S.t0=performance.now();S.picks={};if(S.mut==='rich')S.coins+=100;if(S.mut==='glass')S.life=10;
+  $('rl').hidden=true;
   let hc=null;for(let d=0;d<8&&!hc;d++)for(let r=0;r<ROWS&&!hc;r++)for(let c=0;c<COLS&&!hc;c++)if(Math.abs(c-5.5)+Math.abs(r-3.5)<=d+1&&!PATH.has(c+','+r))hc={c,r};
   S.hero={c:hc.c,r:hc.r,x:wx(hc.c),z:wz(hc.r),lv:perk('hero')?3:1,xp:0,cd:0,ang:0,g:null,dealer:P.sel.dealer};buildHero();
   if(perk('gear'))S.ginv.push(pick(GK,RL));estStart();
@@ -565,7 +578,8 @@ const adj=t=>S.towers.filter(o=>o!==t&&Math.abs(o.c-t.c)+Math.abs(o.r-t.r)===1);
 const adjHas=(t,k,p)=>adj(t).some(o=>o.t===k&&(p==null||o.path===p));
 function stat(t){const T=TYPES[t.t],myth=T.myth,l=t.l||1,g=t.gear||[],p=t.path;
   let dmg=myth?T.dmg*(1+S.wave*.03):T.dmg*Math.pow(1.85,l-1),range=myth?T.range:T.range+.18*(l-1),rate=myth?T.rate:T.rate*Math.pow(.92,l-1);
-  dmg*=(1+.12*S.up.power)*(S.mut==='glass'?1.5:1);if(g.includes('scope'))range*=1.35;if(ch('long'))range*=1.1;if(ch('rapid'))rate/=1.12;
+  dmg*=(1+.12*S.up.power)*(S.mut==='glass'?1.5:1)*(1+.05*permLv('dmg'))*rlBoost('power',.12);if(g.includes('scope'))range*=1.35;if(ch('long'))range*=1.1;if(ch('rapid'))rate/=1.12;
+  rate/=(1+.03*permLv('rate'))*rlBoost('rapid',.10);
   if(t.t==='cherry'&&p===1){range*=1.6;dmg*=2;rate*=1.6}
   if(t.t==='bell'&&p===0){range*=1.4;dmg*=1.3}if(t.t==='bell'&&p===1){rate/=1.8;dmg*=.7}
   if(t.t==='dia'&&p===1){dmg*=2.2;rate*=1.5}if(t.t==='dia'&&ch('prism'))dmg*=1.4;if(t.t==='lemon'&&ch('lemon'))dmg*=1.5;
@@ -573,7 +587,7 @@ function stat(t){const T=TYPES[t.t],myth=T.myth,l=t.l||1,g=t.gear||[],p=t.path;
   if(S.towers.includes(t)){const nb=adj(t);rate/=1+.1*Math.min(3,nb.filter(n=>n.t==='bell').length);if(nb.some(n=>n.t==='seven'&&n.path===1))dmg*=1.2}
   if(S.fever&&S.fever.t>0)rate/=1.5;if(S.od>0){rate/=1.6;dmg*=1.5}dmg*=forgeMul(t.t)*(1+.05*warMedals());return{dmg,range,rate}}
 const sellVal=t=>TYPES[t.t].myth?60:5*Math.pow(2,t.l-1);
-function heroStat(){const h=S.hero,D=DEALERS[h.dealer];return{dmg:10*(1+.3*(h.lv-1))*(1+.12*S.up.power)*D.dmg,range:(2.6+.05*h.lv)*D.range,rate:.7*D.rate}}
+function heroStat(){const h=S.hero,D=DEALERS[h.dealer];return{dmg:10*(1+.3*(h.lv-1))*(1+.12*S.up.power)*D.dmg*(1+.05*permLv('dmg'))*rlBoost('power',.12),range:(2.6+.05*h.lv)*D.range,rate:.7*D.rate/((1+.03*permLv('rate'))*rlBoost('rapid',.10))}}
 function infoUI(){const el=$('info'),sel=S.sel;$('infoW').hidden=false;
   if(sel&&sel.k==='t'){const it=S.inv[sel.i],st=stat(it);el.innerHTML=`<b>${TYPES[it.t].n} 타워 Lv${it.l}</b> · ${TYPES[it.t].d}<br>공격력 ${st.dmg.toFixed(0)} · 사거리 ${st.range.toFixed(1)}칸<br>빛나는 빈칸에 배치 · 초록 칸의 같은 타워에 놓으면 합성<div class="row"><button data-autop="1">${L('자동 배치','Auto place')} (A)</button>${imergeN(it)?`<button data-imerge="1" class="mgb">${L('바로 합성','Quick merge')} (${imergeN(it)})</button>`:''}</div>`;return}
   if(sel&&sel.k==='g'){const g=GEAR[S.ginv[sel.i]];el.innerHTML=`<b>${g.n}</b> · ${g.d}<br>장착할 타워를 테이블에서 누르세요`;return}
@@ -593,6 +607,7 @@ function chipsUI(){const live=S&&started,ts=live?S.towers.map(t=>t.t):[],hs=k=>t
   const prog={basket:[['cherry','lemon'].filter(hs).length,2],metal:[['bell','dia'].filter(hs).length,2],lucky:[Math.min(3,ts.filter(k=>k==='seven').length),3],full:[BASE.filter(hs).length,5]};
   $('chips').innerHTML=`<span class="lbl">${L('시너지','Synergy')}</span>`+Object.keys(SYN).map(k=>{const on=!!(live&&S.syn&&S.syn[k]),[a,b]=prog[k],[nm,ef]=SYN[k].split(' · ');return`<span class="chip ${on?'on':a?'part':''}" title="${SYN[k]}">${on?'✓ ':''}${nm} <em>${on?ef:a+'/'+b}</em></span>`}).join('')+
     (live&&S.charms.length?`<span class="lbl">${L('럭키 참','Charms')}</span>`+S.charms.map(k=>`<span class="chip ch" title="${CHARMS[k].d}">${CHARMS[k].n}</span>`).join(''):'')+
+    (live&&S.rl?Object.keys(RLCARDS).filter(k=>S.rl[k]>0).map(k=>`<span class="chip rlc" style="--rc:${RLCARDS[k].col}" title="${RLCARDS[k].n} Lv${S.rl[k]} · ${RLCARDS[k].up(S.rl[k])}">${RLCARDS[k].ico} ${RLCARDS[k].n} <em>Lv${S.rl[k]}</em></span>`).join(''):'')+
     (live&&S.fever&&S.fever.t>0?`<span class="chip fv">FEVER · ${L('공속','ATK SPD')} +50%</span>`:'')}
 function findRecipe(rc){const used=[];for(const[k,l]of [...rc.need].sort((a,b)=>b[1]-a[1])){const c=S.towers.filter(t=>t.t===k&&t.l>=l&&!used.includes(t)).sort((a,b)=>a.l-b.l)[0];if(!c)return null;used.push(c)}return used}
 function recipesUI(){const live=!!(S&&started&&!S.over);let ready=0;
@@ -615,7 +630,7 @@ function evalReels(res){const cnt={};res.forEach(k=>cnt[k]=(cnt[k]||0)+1);let ou
   if(!out){const top=Object.keys(cnt).find(k=>cnt[k]>=2);out=top?{t:top,n:cnt[top]}:null}
   if(out&&out.n===3&&S.rule==='house'&&S.on)out.n=2;return out}
 function toggleHold(i){if(!S||S.slot!=='idle'||!S.canHold||S.over)return;if(!unl('nudge'))return toast('HOLD·NUDGE는 웨이브 1을 깨면 열려요');if(!S.hold[i]&&S.hold.filter(Boolean).length>=2)return toast('HOLD는 최대 2개까지');S.hold[i]=!S.hold[i];SX.hold();slotUI()}
-function spin(){if(!S||!started)return;if(S.slot==='pending')return collect();if($('spinB').disabled)return;
+function spin(){if(!S||!started||S.rlPick)return;if(S.slot==='pending')return collect();if($('spinB').disabled)return;
   let c=spinCost();if(ch('freespin')&&RS()<.2){c=0;toast('공짜 스핀!')}S.coins-=c;S.slot='spinning';mission('spin');
   const res=S.reels.map((k,i)=>S.hold[i]?k:roll());
   if(S.ticket){if(!evalReels(res)){const a=S.hold.indexOf(true),tg=a>=0?res[a]:res[0];const j=[0,1,2].find(i=>!S.hold[i]&&i!==(a>=0?a:0));res[j]=tg}S.ticket=false}
@@ -658,10 +673,90 @@ function offerCharm(){if(!unl('charm'))return false;const pool=Object.keys(CHARM
   $('choices').innerHTML=opts.map(k=>`<button data-c="${k}"><b>${CHARMS[k].n}</b><span>${CHARMS[k].d}</span></button>`).join('');if(shopD.open)shopD.close();charmD.showModal();SX.equip();return true}
 function takeCharm(k){if(!CHARMS[k]||S.charms.includes(k))return;S.charms.push(k);disc('c:'+k);if(k==='nudger'){S.maxTok+=2;S.tokens+=2}if(k==='vital')S.life+=8;
   charmD.close();toast(`럭키 참 획득: ${CHARMS[k].n}`);SX.charm();mission('charm');chipsUI();ui();infoUI();if(AUTO)setTimeout(autoGo,1200)}
-const autoGo=()=>{if(S&&AUTO&&!S.over&&!S.on&&!charmD.open)startWave()};
+const autoGo=()=>{if(S&&AUTO&&!S.over&&!S.on&&!charmD.open&&!S.rlPick)startWave()};
+
+// ================= v12 · A안 ① 웨이브 3택 로그라이크 무기·강화 =================
+// 무기 4종(화염방사·체인 낙뢰·관통 레이저·잭팟 크리티컬) + 보조 강화 2종. 최대 5중첩.
+const RLCARDS={
+  flame:{n:'화염방사',ico:'🔥',col:'#ff7a1a',max:5,d:'딜러 주변에 화염 파동 · 지속 화상',up:l=>`파동 ${(1.9+.35*l).toFixed(1)}칸 · 화상 ${4+2*l}/초`},
+  chain:{n:'체인 낙뢰',ico:'⚡',col:'#b98bff',max:5,d:'적 사이를 튀는 연쇄 번개',up:l=>`${1+l}연쇄 · 피해 ${20+10*l}`},
+  laser:{n:'관통 레이저',ico:'🔷',col:'#6fe7ff',max:5,d:'테이블을 가로지르는 직선 빔',up:l=>`피해 ${28+14*l} · 폭 .7칸`},
+  crit:{n:'잭팟 크리티컬',ico:'🎰',col:'#ffd23f',max:5,d:'치명타 확률과 코인 배수',up:l=>`치명타 +${7*l}% · ${(2.2+.12*l).toFixed(1)}배 · 코인 +${l}`},
+  power:{n:'황금 압력',ico:'⚙️',col:'#e9b949',max:5,d:'모든 타워·딜러 공격력',up:l=>`공격력 +${12*l}%`},
+  rapid:{n:'릴 스피드',ico:'💨',col:'#5fd39a',max:5,d:'모든 타워·딜러 공격 속도',up:l=>`공격 속도 +${10*l}%`}
+};
+const RLWEAPON=['flame','chain','laser','crit'],RLSUP=['power','rapid'];
+const rlLv=k=>S&&S.rl?(S.rl[k]||0):0;
+const rlBoost=(k,per)=>S&&S.rl?1+per*rlLv(k):1;
+// 3장 제시: 무기 2 + 보조 1 (무기가 다 찼으면 남은 풀에서). 첫 웨이브엔 무기 1장 보장
+function rlOffer(){if(!S)return[];const pool=k=>rlLv(k)<RLCARDS[k].max;
+  const w=RLWEAPON.filter(pool),s=RLSUP.filter(pool),out=[];
+  const take=(arr,n)=>{const a=arr.slice();while(a.length&&out.length<3&&n-->0)out.push(a.splice(Math.floor(Math.random()*a.length),1)[0])};
+  take(w,2);take(s,1);if(out.length<3){const rest=Object.keys(RLCARDS).filter(k=>pool(k)&&!out.includes(k));take(rest,3-out.length)}
+  for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]]}
+  return out.slice(0,3)}
+function rlShow(){if(!S||S.over||!started)return false;const opts=rlOffer();if(!opts.length)return false;
+  S.rlOpts=opts;S.rlPick=true;$('rlCards').innerHTML=opts.map(k=>{const C=RLCARDS[k],lv=rlLv(k);
+    return`<button class="rlc" data-rc="${k}" style="--rc:${C.col}"><span class="i">${C.ico}</span><b>${C.n}</b><em>${lv?`Lv${lv} → Lv${lv+1}`:'NEW'}</em><p>${C.up(lv+1)}</p><div class="pips">${'●'.repeat(lv)}${'○'.repeat(Math.max(0,C.max-lv))}</div></button>`}).join('');
+  $('rlLv').textContent=(S.rlBuild||[]).length?`이번 판 강화 ${S.rlBuild.length}장 · 웨이브 ${dw(S.wave)}`:'';
+  $('rl').hidden=false;SX.rlOffer();if(AUTO)setTimeout(()=>{if(S&&S.rlPick)rlTake(S.rlOpts[0])},1500);return true}
+function rlAfter(){if(S&&S.wave%2===0&&offerCharm())return;if(AUTO)setTimeout(autoGo,900)}
+function rlTake(k){if(!S||!S.rlPick)return;const C=RLCARDS[k];if(!C||rlLv(k)>=C.max)return;
+  S.rl[k]=rlLv(k)+1;S.rlPick=false;$('rl').hidden=true;S.rlBuild=(S.rlBuild||[]).concat(k);
+  const h=S.hero;burst(h.x,.9,h.z,20,C.col);if(h.g){h.g.scale.setScalar(1.18);setTimeout(()=>{if(h.g)h.g.scale.setScalar(1)},180)}
+  toast(`강화 획득: ${C.n} Lv${S.rl[k]} · ${C.up(S.rl[k])}${S.rl[k]===C.max?' (최대)':''}`);SX.rlPick();chipsUI();rlAfter()}
+function rlSkip(){if(!S||!S.rlPick)return;S.rlPick=false;$('rl').hidden=true;rlAfter()}
+// ---- 무기 발동 ----
+function rlFlash(x,y,z,col,pw){RLL.color.set(col);RLL.position.set(x,y,z);RLL.intensity=pw}
+function flameFx(h,rad,any){try{const c=pcol(0xff7a1a,1.5),c2=pcol(0xffd23f,1.3),n=LOW()?6:14;
+  for(let i=0;i<n;i++){const a=Math.random()*6.283,rr=rad*(.3+Math.random()*.7);pfxEmit(h.x+Math.cos(a)*rr*.45,.28,h.z+Math.sin(a)*rr*.45,Math.cos(a)*1.3,.7+Math.random()*1.5,Math.sin(a)*1.3,.38+Math.random()*.3,.15+Math.random()*.1,i%3?c:c2,2,.6)}
+  if(any)fxRing(h.x,h.z,rad,0xff7a1a);rlFlash(h.x,.6,h.z,0xff7a1a,any?2.6:1)}catch(e){}}
+function chainStrike(){const r=S.rl,list=S.enemies.filter(e=>!e.dead);if(!list.length)return;
+  let cur=list[Math.floor(Math.random()*list.length)],dmg=(20+10*r.chain)*(1+S.wave*.16);const used=[],pts=[];
+  for(let i=0;i<=r.chain;i++){if(!cur||cur.dead)break;
+    if(pts.length){const p=pts[pts.length-1];fxBolt({x:p.x,z:p.z},{x:cur.x,z:cur.z});try{for(let q=0;q<3;q++)pfxEmit(cur.x+(Math.random()-.5)*.3,.45+Math.random()*.4,cur.z+(Math.random()-.5)*.3,0,1.2,0,.25,.12,pcol(0xc9a6ff,2),3,1)}catch(e){}}
+    if(i>0)dmg*=.75;hurt(cur,dmg,null,{proc:false,aoe:1});if(!cur.dead){cur.frz=Math.max(cur.frz,.2);used.push(cur);pts.push({x:cur.x,z:cur.z})}
+    cur=list.filter(e=>!e.dead&&!used.includes(e)).sort((a,b)=>Math.hypot(a.x-cur.x,a.z-cur.z)-Math.hypot(b.x-cur.x,b.z-cur.z))[0]}
+  if(pts.length){rlFlash(pts[0].x,.9,pts[0].z,0xb98bff,3.2);SX.chain()}}
+function laserStrike(){const r=S.rl,list=S.enemies.filter(e=>!e.dead);if(!list.length)return;
+  let best=list[0],bn=-1;for(const e of list){const n=list.filter(o=>Math.abs(o.z-e.z)<.8).length;if(n>bn){bn=n;best=e}}
+  const z=best.z,dmg=(28+14*r.laser)*(1+S.wave*.18);
+  fxBeam(new THREE.Vector3(-6.5,.52,z),new THREE.Vector3(6.5,.52,z),0x6fe7ff,.10,.26);
+  fxBeam(new THREE.Vector3(-6.5,.52,z),new THREE.Vector3(6.5,.52,z),0xd8fbff,.035,.32);
+  for(const e of [...list])if(Math.abs(e.z-z)<.7+e.r)hurt(e,dmg,null,{proc:false,aoe:1});
+  try{for(let i=0;i<(LOW()?4:10);i++){const x=(Math.random()-.5)*12;pfxEmit(x,.5,z+(Math.random()-.5)*.2,(Math.random()-.5)*2,1+Math.random(),0,.3,.14,pcol(0x6fe7ff,2),0,1)}}catch(e){}
+  rlFlash(0,1,z,0x6fe7ff,3.4);SX.laser()}
+function rlTick(dt){const r=S.rl;if(!r||!S||S.over)return;
+  const t=S.rlT||(S.rlT={flame:0,chain:0,laser:0}),live=S.enemies.filter(e=>!e.dead);
+  if(RLL&&RLL.intensity>0)RLL.intensity=Math.max(0,RLL.intensity-dt*15);
+  if(r.flame>0){t.flame-=dt;if(t.flame<=0){t.flame=.65;const h=S.hero,rad=1.9+.35*r.flame;let any=false;
+    for(const e of live.slice()){if(Math.hypot(e.x-h.x,e.z-h.z)>rad+e.r)continue;any=true;
+      e.burn={t:1.4,dps:(4+2*r.flame)*(1+S.wave*.15),tw:null};hurt(e,(3+2*r.flame)*(1+S.wave*.12),null,{proc:false,aoe:1})}
+    flameFx(h,rad,any)}}
+  if(r.chain>0){t.chain-=dt;if(t.chain<=0){t.chain=Math.max(1,2.6-.22*r.chain);if(live.length)chainStrike()}}
+  if(r.laser>0){t.laser-=dt;if(t.laser<=0){t.laser=Math.max(1.5,3.4-.3*r.laser);if(live.length)laserStrike()}}}
+$('rlCards').addEventListener('click',ev=>{const b=ev.target.closest('[data-rc]');if(b)rlTake(b.dataset.rc)});
+$('rlSkip').onclick=rlSkip;
+
+// ================= v12 · A안 ② 로비 영구 코인 강화 (메타 성장) =================
+const PERMUP=[
+  {k:'dmg',n:'기본 공격력',max:PERM_MAX.dmg,note:l=>`모든 타워·딜러 공격력 +${5*l}%`},
+  {k:'rate',n:'공격 속도',max:PERM_MAX.rate,note:l=>`모든 타워·딜러 공격 속도 +${3*l}%`},
+  {k:'coin',n:'시작 코인·배율',max:PERM_MAX.coin,note:l=>`시작 코인 +${5*l} · 처치 코인 +${2*l}%`}];
+const permLv=k=>P&&P.perm?(P.perm[k]||0):0;
+const permCost=(k,l)=>{const base={dmg:120,rate:150,coin:180}[k]||150;return Math.round(base*Math.pow(1.55,l)/10)*10};
+const permMul=(k,per)=>1+per*permLv(k);
+function permUI(){const box=$('permC');if(!box)return;if($('pBank'))$('pBank').textContent=fmt(P.bank||0);
+  box.innerHTML=PERMUP.map(P_=>{const l=permLv(P_.k),max=l>=P_.max,c=max?'max':permCost(P_.k,l),dis=max||(P.bank||0)<permCost(P_.k,l);
+    return`<div class="pmRow" data-pk="${P_.k}"><div class="pi"><b>${P_.n}<em>Lv ${l}/${P_.max}</em></b><span>${P_.note(l)}${max?'':' → '+P_.note(l+1)}</span><i>${'●'.repeat(l)}${'○'.repeat(P_.max-l)}</i></div><button data-perm="${P_.k}" ${dis?'disabled':''}>${max?'최대':fmt(c)+' 💎'}</button></div>`}).join('')
+    +`<p class="note2" style="margin:8px 0 0">영구 코인은 판이 끝날 때 남은 코인의 50%가 쌓여요 (보유 ${fmt(P.bank||0)})</p>`}
+function permBuy(k){const C=PERMUP.find(p=>p.k===k);if(!C)return;const l=permLv(k);if(l>=C.max)return;const c=permCost(k,l);if((P.bank||0)<c)return toast(`영구 코인이 ${fmt(c-(P.bank||0))} 부족해요 · 판을 더 플레이하세요`);
+  P.bank-=c;P.perm[k]=l+1;SX.buy();toast(`영구 강화: ${C.n} Lv${l+1} · ${C.note(l+1)}`);saveMeta();permUI();renderStart()}
+$('permC').addEventListener('click',ev=>{const b=ev.target.closest('[data-perm]');if(b)permBuy(b.dataset.perm)});
+function bankRun(){if(!S||S.banked)return 0;S.banked=true;const n=Math.max(0,Math.floor((S.coins||0)*.5));S.bankedN=n;if(n>0){P.bank=(P.bank||0)+n;saveMeta();permUI();pop('sChip')}return n}
 
 // ================= 웨이브 / 전투 =================
-function startWave(){if(!S||S.on||S.over||!started)return;if(shopD.open)shopD.close();if(charmD.open)return;S.wave++;S.on=true;const w=S.wave,n=6+w*2;
+function startWave(){if(!S||S.on||S.over||!started||S.rlPick)return;if(shopD.open)shopD.close();if(charmD.open)return;S.wave++;S.on=true;const w=S.wave,n=6+w*2;
   RW=mulberry(S.seed+w*7919);S.q=[];S.ev=w>=3&&RW()<.35?pick(Object.keys(EVENTS),RW):null;S.rule=bossW(w)?pick(Object.keys(RULES),RW):null;
   for(let i=0;i<n;i++){const r=RW();let k='norm';if(w>=6&&r<.12)k='split';else if(w>=4&&r<.26)k='shield';else if(w>=3&&r<.42)k='tank';else if(w>=2&&r<.62)k='fast';S.q.push(k)}
   if(S.ev==='goldrush')for(let i=0;i<3;i++)S.q.splice(2+i*3,0,'gold');else if(RW()<.1)S.q.push('gold');
@@ -681,6 +776,7 @@ function removeEnemy(e){e.dead=true;const i=S.enemies.indexOf(e);if(i>=0)S.enemi
 const slowE=(e,t)=>{if(e.k==='boss'&&S.rule==='immune')return;e.slow=Math.max(e.slow,t)};
 const freezeE=(e,t)=>{if(e.k==='boss'&&S.rule==='immune')return;e.frz=Math.max(e.frz,t)};
 function hurt(e,d,tw,o={}){if(e.dead)return;const proc=o.proc!==false&&!!tw,raw=d;
+  const gc=S.rl?S.rl.crit:0;if(gc&&Math.random()<gc*.07){d*=2.2+gc*.12;float(e.x,.95,e.z,'크리티컬!','#ffd23f');if(Math.random()<.5){const c=1+Math.floor(gc/2);S.coins+=c;float(e.x,1.25,e.z,'+'+c,'#e9b949')}}
   if(proc){const cc=(has(tw,'crit')?.25:0)+(ch('critall')?.08:0)+rsv('crit')/100;if(cc&&Math.random()<cc){d*=2.5;float(e.x,.9,e.z,'치명타!','#ff4d6d')}
     if(tw.t==='seven'&&tw.path===0&&Math.random()<.1){d*=5;S.coins+=3;float(e.x,1.1,e.z,'잭팟 탄환!','#e9b949')}}
   if(o.aoe&&e.k==='boss'&&S.rule==='aoe')d*=.5;
@@ -695,7 +791,7 @@ function hurt(e,d,tw,o={}){if(e.dead)return;const proc=o.proc!==false&&!!tw,raw=
   try{if(Math.random()<.35)pfxHit(new THREE.Vector3(e.x,.3,e.z),(e.rim||0xffd23f),6)}catch(_x){}
   if(e.hp<=0)kill(e,tw)}
 function kill(e,tw){if(e.dead)return;removeEnemy(e);if(S.dd&&S.dd.e===e)ddWin();dieFx(e);const tn=performance.now();S.combo=tn-S.comboT<700?Math.min(13,S.combo+1):0;S.comboT=tn;coinFly(e.x,.3,e.z);S.stats.kills++;S.stats.maxCombo=Math.max(S.stats.maxCombo,S.combo);mission('kill');addXp(1);let rew=e.rew*(S.ev==='lucky'?2:1)+(tw&&has(tw,'gold')?2:0)+(ch('magnet')?1:0)+(S.syn.lucky?1:0)+(e.k==='boss'&&ch('bounty')?60:0);
-  if(S.fever&&S.fever.t>0)rew=Math.ceil(rew*1.5);S.coins+=rew;if(S.combo>=4)feverAdd(1.2,true);S.score+=Math.round(e.rew*10*(1+.25*(S.stake||0)));P.tot.kills++;if(tw)tw.kills++;heroXp();
+  if(S.fever&&S.fever.t>0)rew=Math.ceil(rew*1.5);rew=Math.ceil(rew*(1+.02*permLv('coin')));S.coins+=rew;if(S.combo>=4)feverAdd(1.2,true);S.score+=Math.round(e.rew*10*(1+.25*(S.stake||0)));P.tot.kills++;if(tw)tw.kills++;heroXp();
   float(e.x,.6,e.z,'+'+rew,'#e9b949');burst(e.x,.2,e.z,e.k==='boss'?40:12,KINDS[e.k].rim);SX.kill(S.combo);if(e.k==='boss'){SX.bossKill();S.shake=.35}
   if(e.k==='split'){spawn('mini',e);spawn('mini',e)}if(S.mut==='gear'&&Math.random()<.03)giveGear(null,'장비 비');
   if(e.k==='boss'){bossChips(e);giveGear(pick(GK,RL),'보스 전리품')}if(e.k==='gold')SX.coin(7);ui()}
@@ -725,7 +821,7 @@ function waveClear(){S.on=false;progUp(S.wave);evtToken(1);if(S.mut&&S.wave>=10&
   if(!S.cleared&&S.wave>=MAP.goal){S.cleared=true;if(!S.daily&&!MAP.custom)P.stakes[MAP.id]=Math.max(P.stakes[MAP.id]==null?-1:P.stakes[MAP.id],S.stake);const st=S.leaks===0?3:S.leaks<=5?2:1;S.runStars=st;if(!S.daily&&!MAP.custom&&st>(+P.stars[MAP.id]||0)){P.stars[MAP.id]=st;saveMeta()}
     msg=`맵 클리어! ${'★'.repeat(st)}${'☆'.repeat(3-st)} · 무한 모드로 계속`;$('marq').textContent='MAP CLEAR!';$('marq').classList.add('win')}
   if(!S.raid&&bossW(S.wave+1))msg+=L(' · 다음은 보스 웨이브!',' · Boss next!');toast(msg);SX.waveClear();AU.setLevel(0);mpSend('attack',{n:1+Math.floor(S.wave/5),kind:'norm'});mpSend('gift',{coins:5});ui();infoUI();
-  if(S.stg&&dw(S.wave)>=S.stg.goal)return stageClear();const offered=S.wave%2===0&&offerCharm();if(AUTO&&!offered)setTimeout(autoGo,1800)}
+  if(S.stg&&dw(S.wave)>=S.stg.goal)return stageClear();rlShow()}
 function useSkill(i){if(!S||!started||S.over||!S.hero)return;const s=SK[i];if(S.hero.lv<s.lv)return toast(`딜러 Lv${s.lv}에 열려요`);if(S.cds[i]>0)return;
   if(i!==1&&!S.enemies.length)return toast('테이블에 적이 없어요');S.cds[i]=s.cd*(DEALERS[S.hero.dealer].cd||1);mission('skill');
   if(i===0){let best=null,bn=-1;for(const e of S.enemies){const n=S.enemies.filter(o=>Math.hypot(o.x-e.x,o.z-e.z)<1.5).length;if(n>bn){bn=n;best=e}}const d=60*(1+S.wave*.25),bx=best.x,bz=best.z;
@@ -734,7 +830,7 @@ function useSkill(i){if(!S||!started||S.over||!S.hero)return;const s=SK[i];if(S.
   else{S.freeze=3;S.mega=.4;toast('타임 스톱! 3초');SX.skill(2)}
   ui();skillUI()}
 
-function update(dt){feverTick(dt);odTick(dt);
+function update(dt){feverTick(dt);odTick(dt);rlTick(dt);
   if(S.raid&&S.on){S.raidT-=dt;S.mt-=dt;S.wave=1+Math.floor((120-S.raidT)/12);if(S.mt<=0){S.mt=Math.max(.5,2-(120-S.raidT)/90);spawn(Math.random()<.3?'fast':'norm')}if(S.raidT<=0)return raidEnd()}
   if(S.on&&!S.raid){S.qt-=dt;if(S.q.length&&S.qt<=0){spawn(S.q.shift());S.qt=S.wave>8?.5:.7}if(!S.q.length&&!S.enemies.length)waveClear()}
   S.cds=S.cds.map(c=>Math.max(0,c-dt));S.freeze=Math.max(0,S.freeze-dt);
@@ -797,7 +893,7 @@ function render(){const now=performance.now()/1000;hudFrame(now);
 let last=performance.now(),skT=0,atT=0,bPh=-1;const RB=[];
 function bulbs(t){const fl=S&&S.bulbFlash>0,boss=S&&S.rule&&S.on,ph=Math.floor(t*(fl?14:7));if(ph===bPh)return;bPh=ph;
   BULBS.forEach((m,i)=>{m.material=fl?(ph%2?bOn:bOff):(i+ph)%3===0?(boss?bRed:bOn):bOff});RB.forEach((b,i)=>b.classList.toggle('on',fl?ph%2===0:(i+ph)%3===0))}
-function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;if(S&&S.hitstop>0)S.hitstop-=dt;else if(S&&started&&!S.paused&&!S.over&&!charmD.open&&!ecoPause())for(let i=0;i<S.speed;i++)update(dt);if(S){S.bulbFlash=Math.max(0,S.bulbFlash-dt);ddTick(dt)}bulbs(n/1000);if(SCR==='game')render();skT+=dt;if(skT>.2){skT=0;skillUI();tutTick();if(S&&S.raid&&S.on&&!S.over){$('evB').textContent=raidText();$('sWave').textContent=Math.max(0,Math.ceil(S.raidT))+'초'}}atT+=dt;if(atT>.45){atT=0;autoTick()}requestAnimationFrame(loop)}
+function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;if(S&&S.hitstop>0)S.hitstop-=dt;else if(S&&started&&!S.paused&&!S.over&&!charmD.open&&!S.rlPick&&!ecoPause())for(let i=0;i<S.speed;i++)update(dt);if(S){S.bulbFlash=Math.max(0,S.bulbFlash-dt);ddTick(dt)}bulbs(n/1000);if(SCR==='game')render();skT+=dt;if(skT>.2){skT=0;skillUI();tutTick();if(S&&S.raid&&S.on&&!S.over){$('evB').textContent=raidText();$('sWave').textContent=Math.max(0,Math.ceil(S.raidT))+'초'}}atT+=dt;if(atT>.45){atT=0;autoTick()}requestAnimationFrame(loop)}
 new ResizeObserver(()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;R.setSize(w,h,false);if(composer)composer.setSize(w,h);cam.aspect=w/h;cam.fov=w/h<1.3?50:40;cam.updateProjectionMatrix()}).observe(stage);
 
 // ================= 시작 / 종료 화면 =================
@@ -828,9 +924,10 @@ function renderStart(){const ts=totalStars();if(startMode==='normal'&&ts<MAPS[st
     <div class="hBot">${modes}<div class="hCtaRow"><button class="big cta" id="goB" ${startMode==='daily'&&!unl('daily')?'disabled':''}>${startMode==='daily'&&!unl('daily')?L(`웨이브 ${UNL_NEED.daily} 클리어 시 해금`,`Clear wave ${UNL_NEED.daily}`):goLbl}</button>${live?`<span class="hEvt">${L('새 게임을 시작하면 진행 중인 판은 끝나요','A new game ends the current run')}</span>`:''}</div></div>`;
   if($('playD'))$('playD').innerHTML=`${startMode==='stage'?stageHtml():`<div class="maps">${cards}</div>${startMode==='normal'?stakeRow():''}${startMode==='daily'?dailyHtml():''}`}
     <div class="hMeta"><span class="perks">${PERKS.map(p=>`<span class="${ts>=p.need?'on':''}">★${p.need} ${p.n}</span>`).join('')}</span>
+      <span class="dsel">💎 ${L('영구 코인','Meta coins')} <b>${fmt(P.bank||0)}</b></span><button class="ghost" data-tab="shop">${L('영구 강화','Permanent upgrades')}</button>
       <span class="dsel">${L('딜러','Dealer')} <b>${D.n}</b> · ${D.d}</span><button class="ghost" data-tab="dealer">${L('딜러 바꾸기','Change')}</button></div>`;
   $('dealerC').innerHTML=`<p class="note2">${L('보유 골드 칩','Gold chips')} <b>${P.chips}</b> · ${L('고른 딜러는 다음 판부터 테이블에 나와요','Your pick joins from the next run')}</p><div class="dealers">${dl}</div>`}
-function gameOver(){feverEnd(true);ecoEnd();S.res={win:false};S.over=true;S.on=false;S.slot='idle';if(TS>=0)endTut(false);recordRun();gainChips(5+S.wave,true);if(S.score>P.best){P.best=S.score;saveMeta()}submitScore();
+function gameOver(){feverEnd(true);ecoEnd();bankRun();S.res={win:false};S.over=true;S.on=false;S.slot='idle';if(TS>=0)endTut(false);recordRun();gainChips(5+S.wave,true);if(S.score>P.best){P.best=S.score;saveMeta()}submitScore();
   $('over').innerHTML=S.stg?stageFailHtml():`<h2>GAME OVER</h2><p>${S.daily?'오늘의 도전 · ':''}${MAP.n} · 웨이브 ${S.wave}까지 버텼어요</p><p style="font-size:22px;color:var(--ink)">점수 ${S.score}${S.runStars?` · <span class="stars">${'★'.repeat(S.runStars)}</span>`:''}</p><p>최고 점수 ${P.best} · 보유 별 ${totalStars()}개 · 골드 칩 ${P.chips}</p><div class="row2"><button class="big" id="cardB">공유 카드</button><button class="big alt" id="shareB">도전장 공유</button><button class="big alt" id="homeB">메인으로</button></div>`;
   depLine();$('over').hidden=false;stage.classList.add('menu');SX.gameOver();AU.setLevel(0);ui();recipesUI();mpPresence(true)}
 const onStartClick=ev=>{const b=ev.target.closest('button');if(!b)return;if(b.id==='resumeB')return showScreen('game');if(b.dataset.ch){STGC=+b.dataset.ch;return renderStart()}if(b.dataset.sg){P.stg.sel=b.dataset.sg;saveSoon();SX.click();return renderStart()}if(b.dataset.chest)return claimChest(b.dataset.chest);
@@ -901,7 +998,9 @@ $('autoB').onclick=()=>{AUTO=!AUTO;audUI();$('autoB').classList.toggle('on',AUTO
 const audUI=()=>{const o=v=>v?L('켬','On'):L('끔','Off');$('sfxB').textContent=`${L('효과음','SFX')}: ${o(AU.sfxOn)}`;$('musB').textContent=`${L('음악','Music')}: ${o(AU.musOn)}`;$('gfxB').textContent=`${L('그래픽','Graphics')}: ${GFX==='high'?L('고화질','High'):L('절전','Saver')}`;$('autoB').textContent=`${L('방치 모드','Idle mode')}: ${o(AUTO)}`;$('waveB').textContent=$('waveB').textContent};
 $('sfxB').onclick=()=>{AU.setSfx(!AU.sfxOn);audUI()};$('musB').onclick=()=>{AU.setMusic(!AU.musOn);audUI()};$('gfxB').onclick=()=>{GFX=GFX==='high'?'low':'high';try{localStorage.setItem('jpd3-gfx',GFX)}catch(e){}applyGfx();audUI()};
 document.addEventListener('click',ev=>{if(ev.target.closest('button'))SX.click()},true);
-addEventListener('keydown',ev=>{if(SCR!=='game'||shopD.open||charmD.open||!S||!started||S.over)return;const tg=ev.target.tagName;if(tg==='INPUT'||tg==='TEXTAREA')return;if(tg==='BUTTON'&&(ev.code==='Space'||ev.code==='Enter'))return;
+addEventListener('keydown',ev=>{if(SCR!=='game'||!S||!started||S.over)return;const tg=ev.target.tagName;if(tg==='INPUT'||tg==='TEXTAREA')return;
+  if(S.rlPick){if(/^Digit[123]$/.test(ev.code)){const b=$('rlCards').children[+ev.code.slice(5)-1];if(b)rlTake(b.dataset.rc)}else if(ev.code==='Escape')rlSkip();return}
+  if(shopD.open||charmD.open)return;if(tg==='BUTTON'&&(ev.code==='Space'||ev.code==='Enter'))return;
   if(ev.code==='Space'){ev.preventDefault();spin()}else if(ev.code==='Enter')startWave();else if(ev.code==='KeyQ')useSkill(0);else if(ev.code==='KeyW')useSkill(1);else if(ev.code==='KeyE')useSkill(2);else if(ev.code==='KeyA')autoPlaceSel();else if(ev.code==='KeyM')mergeAll();else if(ev.code==='KeyR')craftReady();
   else if(/^Digit[123]$/.test(ev.code)){const i=+ev.code.slice(5)-1;if(S.slot==='pending')nudge(i);else toggleHold(i)}});
 
@@ -996,7 +1095,7 @@ function pickDealer(k){const D=DEALERS[k];if(!D)return;if(P.own.dealers.includes
   else if(D.cost>0){if(P.chips<D.cost)return toast(`골드 칩이 ${D.cost-P.chips}개 부족해요`);P.chips-=D.cost;P.own.dealers.push(k);P.sel.dealer=k;toast(`${D.n} 해금!`);SX.mythic()}
   else return toast('출석 체크 7일째에 해금돼요');saveMeta();metaUI();renderStart()}
 let muT=0;function metaSoon(){if(muT)return;muT=setTimeout(()=>{muT=0;metaUI()},600)}
-function metaUI(){CVER++;achCheck();$('sChip').textContent=P.chips;if($('sStar'))$('sStar').textContent=totalStars();$('titleL').textContent=TITLES[P.sel.title]?`[${TITLES[P.sel.title]}]`:'';renderAtt();renderSeason();renderRaid();renderMaps();renderCodex();renderStats();renderShopC();renderCap();renderEvt();renderEstate();if(LTAB==='city')renderCity();applyLang();lobbyDots()}
+function metaUI(){CVER++;achCheck();if($('permC'))permUI();$('sChip').textContent=P.chips;if($('sStar'))$('sStar').textContent=totalStars();$('titleL').textContent=TITLES[P.sel.title]?`[${TITLES[P.sel.title]}]`:'';renderAtt();renderSeason();renderRaid();renderMaps();renderCodex();renderStats();renderShopC();renderCap();renderEvt();renderEstate();if(LTAB==='city')renderCity();applyLang();lobbyDots()}
 function renderAtt(){ensureMissions();const shown=P.att.day>=7&&P.att.last!==today?0:P.att.day,can=P.att.last!==today;
   const days=ATT.map((v,i)=>{const d=i+1,lab=d===7?(P.own.dealers.includes('magician')?`${v}칩`:'마술사 딜러'):`${v}칩`;return`<div class="day ${d<=shown?'done':can&&d===shown+1?'next':''}"><b>${d}일</b>${d<=shown?'받음':lab}</div>`}).join('');
   const ms=P.miss.list.map((m,i)=>{const done=m.p>=m.g,cl=P.miss.claimed.includes(i);return`<div class="mis"><span>${MISS[m.k].n.replace('{n}',m.g)} <small>(${Math.floor(m.p)}/${m.g})</small></span>
@@ -1708,7 +1807,7 @@ function stageHtml(){const sel=stgInfo(P.stg.sel),c=STGC||sel.c;STGC=c;const ch=
 function startStage(key){if(!stgOpen(key))return toast('이전 스테이지를 먼저 깨세요');const st=stgInfo(key),ch=CHAP[st.c-1];P.stg.sel=st.key;STGC=st.c;
   newRun('stage',Object.assign({},MAPS[ch.map],{id:'stage',n:`${ch.n} ${st.key}`,goal:999,custom:true}));
   S.stg=st;S.wave=st.off;S.coins+=st.coins-70;S.coin0=S.coins;$('modeL').textContent=`${st.c}장 ${ch.n} · 스테이지 ${st.key} · ${st.goal}웨이브${st.boss?' · 챕터 보스':''}`;ui();stamp(`STAGE ${st.key}`,'wave')}
-function stageClear(){feverEnd(true);ecoEnd();S.over=true;S.on=false;S.slot='idle';if(TS>=0)endTut(false);const st=S.stg,prev=stgStars(st.key),stars=S.leaks===0?3:S.leaks<=3?2:1;
+function stageClear(){feverEnd(true);ecoEnd();bankRun();S.over=true;S.on=false;S.slot='idle';if(TS>=0)endTut(false);const st=S.stg,prev=stgStars(st.key),stars=S.leaks===0?3:S.leaks<=3?2:1;
   P.stg.s[st.key]=Math.max(prev,stars);S.res={win:true,stars};let first=0,starC=0,boss=0,rep=0;
   if(!prev){first=st.first;if(st.boss){boss=200*st.c;P.est.bonus.gear=Math.min(20,P.est.bonus.gear+1);P.est.bonus.nudge=Math.min(30,P.est.bonus.nudge+2)}}else rep=5+st.g;
   starC=Math.max(0,stars-prev)*st.star;const tot=gainChips(first+starC+boss+rep,true);recordRun();if(S.score>P.best)P.best=S.score;submitScore();
@@ -1827,7 +1926,9 @@ function cityAfter(popB,msg,c,r){const popA=cityPop();saveMeta();for(const p of 
   if(c!=null){const g=document.querySelector(`#cityMap .cb[data-k="${c},${r}"]`);if(g){g.classList.remove('pop');void g.getBoundingClientRect();g.classList.add('pop')}}}
 // ---- 판 종료 송금 ----
 function cityDeposit(){if(!S||S.deposited)return 0;S.deposited=true;const n=Math.max(0,Math.floor(S.coins-(S.coin0||0)));if(n){P.city.funds+=n;saveMeta()}S.dep=n;return n}
-function depLine(){const n=cityDeposit(),row=$('over').querySelector('.row2');if(!row)return;row.insertAdjacentHTML('beforebegin',`<p class="depl">🏙️ 잭팟 시티 송금 <b>+${fmt(n)} 🪙</b> <small>${n?'(남은 코인 − 시작 코인)':'(남은 코인이 시작 코인보다 적어 송금 없음)'} · 도시 자금 ${fmt(P.city.funds)}</small></p>`)}
+function depLine(){const n=cityDeposit(),row=$('over').querySelector('.row2');if(!row)return;
+  const b=S&&S.bankedN>0?`<span class="perm"> · 💎 영구 코인 <b>+${fmt(S.bankedN)}</b> <small>남은 코인의 50% 정산 · 보유 ${fmt(P.bank||0)}</small></span>`:'';
+  row.insertAdjacentHTML('beforebegin',`<p class="depl">🏙️ 잭팟 시티 송금 <b>+${fmt(n)} 🪙</b> <small>${n?'(남은 코인 − 시작 코인)':'(남은 코인이 시작 코인보다 적어 송금 없음)'} · 도시 자금 ${fmt(P.city.funds)}</small>${b}</p>`)}
 // ---- 그리기 ----
 const CW=32,CH=16,CX0=CN*CW,CY0=110;
 const cpt=(c,r)=>[CX0+(c-r)*CW,CY0+(c+r)*CH+CH];
@@ -2793,5 +2894,8 @@ function _v11dt(n){const d=_v11dt.l?Math.min(.05,(n-_v11dt.l)/1000):.016;_v11dt.
 /* v11 · 진단 훅(로컬 검증용, 부하 없음) */
 try{window.__v11diag={get(){let meshes=0;scene.traverse(o=>{if(o.isMesh||o.isPoints||o.isSprite)meshes++});return{meshes,geo:R.info.memory.geometries,tex:R.info.memory.textures,towers:S&&S.towers?S.towers.length:0,enemies:S&&S.enemies?S.enemies.length:0}}};
 ;}catch(e){}
+
+/* v12 · A안 검증 훅 — 로컬 QA 전용. ?qa=1 일 때만 설치(일반 방문자에게는 노출되지 않음) */
+try{if(location.search.indexOf('qa=1')>=0)window.__rlTest={state(){return{S:!!S,wave:S?S.wave:0,on:S?S.on:false,pick:S?!!S.rlPick:false,rl:S?S.rl:null,coins:S?S.coins:0,bank:P.bank,perm:P.perm,enemies:S?S.enemies.length:0}},start(mode,map){newRun(mode||'normal',map==null?0:map)},wave(){startWave()},clear(){if(!S)return 0;const n=S.enemies.length;S.q.length=0;for(const e of [...S.enemies])hurt(e,1e9,null);S.on=true;return n},pick(k){rlTake(k)},offer(){return rlShow()},grant(k,n){if(!S||!RLCARDS[k])return;S.rl[k]=Math.max(1,Math.min(RLCARDS[k].max,n||1));chipsUI()},vis(){return{gfx:GFX,exposure:R.toneMappingExposure,bloom:bloom?bloom.strength:null,env:!!scene.environment,lights:scene.children.filter(o=>o.isLight).map(o=>o.type[0]+o.intensity.toFixed(1)),cam:[camS.tr.toFixed(1),camS.ph.toFixed(2)],menu:stage.classList.contains('menu')}}}}catch(e){}
 
 }

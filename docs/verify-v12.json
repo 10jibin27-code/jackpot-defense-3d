@@ -1,0 +1,458 @@
+{
+ "desktop": {
+  "marks": [
+   [
+    20.3,
+    "lobby"
+   ],
+   [
+    24.8,
+    "perm buy"
+   ],
+   [
+    69.7,
+    "weapon bench"
+   ],
+   [
+    76.9,
+    "wave 1 (modal=True over=False)"
+   ],
+   [
+    87.5,
+    "wave 2 (modal=True over=False)"
+   ],
+   [
+    91.5,
+    "wave 3 (modal=True over=False)"
+   ],
+   [
+    94.6,
+    "wave 4 (modal=True over=False)"
+   ],
+   [
+    99.8,
+    "wave 5 (modal=False over=True)"
+   ],
+   [
+    108.0,
+    "result"
+   ],
+   [
+    132.4,
+    "reload"
+   ]
+  ],
+  "booted": true,
+  "title": "잭팟 디펜스 3D — 슬롯 × 3D 타워 디펜스 무료 웹게임",
+  "lobby_ok": true,
+  "overflow_lobby": 0,
+  "loaded_perm": {
+   "dmg": 1,
+   "rate": 0,
+   "coin": 0
+  },
+  "loaded_bank": 600,
+  "perm_rows": 3,
+  "perm_bank_ui": "600",
+  "overflow_shop": 0,
+  "perm_buy": {
+   "perm_before": {
+    "dmg": 1,
+    "rate": 0,
+    "coin": 0
+   },
+   "perm_after": {
+    "dmg": 2,
+    "rate": 0,
+    "coin": 0
+   },
+   "bank_before": 600,
+   "bank_after": 410
+  },
+  "game_start": {
+   "S": true,
+   "wave": 0,
+   "on": false,
+   "pick": false,
+   "rl": {
+    "flame": 0,
+    "chain": 0,
+    "laser": 0,
+    "crit": 0,
+    "power": 0,
+    "rapid": 0
+   },
+   "coins": 82,
+   "bank": 410,
+   "perm": {
+    "dmg": 2,
+    "rate": 0,
+    "coin": 0
+   },
+   "enemies": 0
+  },
+  "overflow_game": 0,
+  "bench_frames": [
+   {
+    "enemies": 0,
+    "coins": 73
+   },
+   {
+    "enemies": 1,
+    "coins": 73
+   },
+   {
+    "enemies": 2,
+    "coins": 73
+   }
+  ],
+  "bench_vis": {
+   "gfx": "high",
+   "exposure": 0.86,
+   "bloom": 0.5,
+   "env": true,
+   "lights": [
+    "H0.2",
+    "D1.0",
+    "D0.6",
+    "D0.3",
+    "P0.4",
+    "P0.5",
+    "S0.5",
+    "S0.5",
+    "S0.5"
+   ],
+   "cam": [
+    "11.9",
+    "0.80"
+   ],
+   "menu": false
+  },
+  "bench_chips": [
+   "🔥 화염방사 Lv3",
+   "⚡ 체인 낙뢰 Lv3",
+   "🔷 관통 레이저 Lv3",
+   "🎰 잭팟 크리티컬 Lv5"
+  ],
+  "rl_cards": 3,
+  "rl_card_text": [
+   "릴 스피드 / 공격 속도 +10% / NEW",
+   "화염방사 / 파동 2.3칸 · 화상 6/초 / NEW",
+   "체인 낙뢰 / 2연쇄 · 피해 30 / NEW"
+  ],
+  "rl_inside_stage": true,
+  "rl_covers_ad": false,
+  "rl_covers_header": false,
+  "rl_stage_position": "relative",
+  "waves": [
+   {
+    "wave": 1,
+    "cleared": 0,
+    "modal": true,
+    "over": false
+   },
+   {
+    "wave": 2,
+    "cleared": 1,
+    "modal": true,
+    "over": false
+   },
+   {
+    "wave": 3,
+    "cleared": 0,
+    "modal": true,
+    "over": false
+   },
+   {
+    "wave": 4,
+    "cleared": 0,
+    "modal": true,
+    "over": false
+   },
+   {
+    "wave": 5,
+    "cleared": 0,
+    "modal": false,
+    "over": true
+   }
+  ],
+  "after_waves": {
+   "S": true,
+   "wave": 5,
+   "on": false,
+   "pick": false,
+   "rl": {
+    "flame": 1,
+    "chain": 1,
+    "laser": 0,
+    "crit": 2,
+    "power": 0,
+    "rapid": 0
+   },
+   "coins": 165,
+   "bank": 492,
+   "perm": {
+    "dmg": 2,
+    "rate": 0,
+    "coin": 0
+   },
+   "enemies": 0
+  },
+  "over_visible": true,
+  "over_bank_line": "· 💎 영구 코인 +82 남은 코인의 50% 정산 · 보유 492",
+  "rl_build_chips": [
+   "🔥 화염방사 Lv1",
+   "⚡ 체인 낙뢰 Lv1",
+   "🎰 잭팟 크리티컬 Lv2"
+  ],
+  "reload_bank": 492,
+  "reload_perm": {
+   "dmg": 2,
+   "rate": 0,
+   "coin": 0
+  },
+  "save_version": 7,
+  "save_bank": 492,
+  "reload_matches_save": true,
+  "ctx_lost": false,
+  "errors": []
+ },
+ "mobile": {
+  "marks": [
+   [
+    19.5,
+    "lobby"
+   ],
+   [
+    23.9,
+    "perm buy"
+   ],
+   [
+    71.1,
+    "weapon bench"
+   ],
+   [
+    77.9,
+    "wave 1 (modal=True over=False)"
+   ],
+   [
+    88.4,
+    "wave 2 (modal=True over=False)"
+   ],
+   [
+    91.3,
+    "wave 3 (modal=True over=False)"
+   ],
+   [
+    94.7,
+    "wave 4 (modal=True over=False)"
+   ],
+   [
+    99.1,
+    "wave 5 (modal=False over=True)"
+   ],
+   [
+    109.0,
+    "result"
+   ],
+   [
+    134.4,
+    "reload"
+   ]
+  ],
+  "booted": true,
+  "title": "잭팟 디펜스 3D — 슬롯 × 3D 타워 디펜스 무료 웹게임",
+  "lobby_ok": true,
+  "overflow_lobby": 0,
+  "loaded_perm": {
+   "dmg": 1,
+   "rate": 0,
+   "coin": 0
+  },
+  "loaded_bank": 600,
+  "perm_rows": 3,
+  "perm_bank_ui": "600",
+  "overflow_shop": 0,
+  "perm_buy": {
+   "perm_before": {
+    "dmg": 1,
+    "rate": 0,
+    "coin": 0
+   },
+   "perm_after": {
+    "dmg": 2,
+    "rate": 0,
+    "coin": 0
+   },
+   "bank_before": 600,
+   "bank_after": 410
+  },
+  "game_start": {
+   "S": true,
+   "wave": 0,
+   "on": false,
+   "pick": false,
+   "rl": {
+    "flame": 0,
+    "chain": 0,
+    "laser": 0,
+    "crit": 0,
+    "power": 0,
+    "rapid": 0
+   },
+   "coins": 82,
+   "bank": 410,
+   "perm": {
+    "dmg": 2,
+    "rate": 0,
+    "coin": 0
+   },
+   "enemies": 0
+  },
+  "overflow_game": 0,
+  "bench_frames": [
+   {
+    "enemies": 1,
+    "coins": 70
+   },
+   {
+    "enemies": 2,
+    "coins": 73
+   },
+   {
+    "enemies": 1,
+    "coins": 82
+   }
+  ],
+  "bench_vis": {
+   "gfx": "high",
+   "exposure": 0.86,
+   "bloom": 0.5,
+   "env": true,
+   "lights": [
+    "H0.2",
+    "D1.0",
+    "D0.6",
+    "D0.3",
+    "P0.4",
+    "P0.0",
+    "S0.5",
+    "S0.5",
+    "S0.5"
+   ],
+   "cam": [
+    "11.9",
+    "0.80"
+   ],
+   "menu": false
+  },
+  "bench_chips": [
+   "🔥 화염방사 Lv3",
+   "⚡ 체인 낙뢰 Lv3",
+   "🔷 관통 레이저 Lv3",
+   "🎰 잭팟 크리티컬 Lv5"
+  ],
+  "rl_cards": 3,
+  "rl_card_text": [
+   "화염방사 / 파동 2.3칸 · 화상 6/초 / NEW",
+   "황금 압력 / 공격력 +12% / NEW",
+   "체인 낙뢰 / 2연쇄 · 피해 30 / NEW"
+  ],
+  "rl_inside_stage": true,
+  "rl_covers_ad": false,
+  "rl_covers_header": false,
+  "rl_stage_position": "sticky",
+  "waves": [
+   {
+    "wave": 1,
+    "cleared": 0,
+    "modal": true,
+    "over": false
+   },
+   {
+    "wave": 2,
+    "cleared": 1,
+    "modal": true,
+    "over": false
+   },
+   {
+    "wave": 3,
+    "cleared": 0,
+    "modal": true,
+    "over": false
+   },
+   {
+    "wave": 4,
+    "cleared": 0,
+    "modal": true,
+    "over": false
+   },
+   {
+    "wave": 5,
+    "cleared": 0,
+    "modal": false,
+    "over": true
+   }
+  ],
+  "after_waves": {
+   "S": true,
+   "wave": 5,
+   "on": false,
+   "pick": false,
+   "rl": {
+    "flame": 1,
+    "chain": 1,
+    "laser": 0,
+    "crit": 2,
+    "power": 0,
+    "rapid": 0
+   },
+   "coins": 165,
+   "bank": 492,
+   "perm": {
+    "dmg": 2,
+    "rate": 0,
+    "coin": 0
+   },
+   "enemies": 0
+  },
+  "over_visible": true,
+  "over_bank_line": "· 💎 영구 코인 +82 남은 코인의 50% 정산 · 보유 492",
+  "rl_build_chips": [
+   "🔥 화염방사 Lv1",
+   "⚡ 체인 낙뢰 Lv1",
+   "🎰 잭팟 크리티컬 Lv2"
+  ],
+  "reload_bank": 492,
+  "reload_perm": {
+   "dmg": 2,
+   "rate": 0,
+   "coin": 0
+  },
+  "save_version": 7,
+  "save_bank": 492,
+  "reload_matches_save": true,
+  "ctx_lost": false,
+  "errors": []
+ },
+ "corrupt": {
+  "state": {
+   "S": false,
+   "wave": 0,
+   "on": false,
+   "pick": false,
+   "rl": null,
+   "coins": 0,
+   "bank": 0,
+   "perm": {
+    "dmg": 0,
+    "rate": 0,
+    "coin": 0
+   },
+   "enemies": 0
+  },
+  "recovered": true,
+  "booted": true,
+  "errors": []
+ }
+}
