@@ -33,7 +33,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Dodum&display=swap" rel="stylesheet">
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2988340683154911" crossorigin="anonymous"></script>
+<script>
+      // 광고는 실제 서비스 도메인에서만 부른다.
+      // 127.0.0.1·*.vercel.app 같은 테스트/프리뷰 트래픽이 애드센스 보고서를 오염시키지 않게 한다.
+      (function () {
+        if (!/(^|\.)trendtopichub\.com$/.test(location.hostname)) return
+        var s = document.createElement('script')
+        s.async = true
+        s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2988340683154911'
+        s.crossOrigin = 'anonymous'
+        document.head.appendChild(s)
+      })()
+    </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"VideoGame","name":"잭팟 디펜스 3D","url":"https://game.trendtopichub.com/","image":"https://game.trendtopichub.com/thumb.png","description":"슬롯을 돌려 타워를 뽑고 3D 카지노 테이블에서 칩 몬스터를 막는 타워 디펜스 웹게임.","inLanguage":"ko-KR","genre":"Tower Defense","gamePlatform":"Web Browser","applicationCategory":"Game","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"publisher":{"@type":"Organization","name":"트렌드토픽허브","url":"https://trendtopichub.com/"}}
 </script>
