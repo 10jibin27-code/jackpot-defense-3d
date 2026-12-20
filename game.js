@@ -422,7 +422,7 @@ MAT.gold.roughness=1;MAT.gold.metalness=1;MAT.gold.envMapIntensity=.8;MAT.gold.c
 try{const g=VTF.gold();MAT.gold.map=g.map;MAT.gold.roughnessMap=g.roughnessMap;MAT.gold.needsUpdate=true}catch(e){}MAT.cyan.envMapIntensity=1;MAT.cyan.emissive.set(0x06303a);
 const MAT_EYE=new THREE.MeshPhysicalMaterial({color:0xe8e2d6,roughness:.2,clearcoat:.8,envMapIntensity:.3}),EYE_G=new THREE.SphereGeometry(1,14,10);
 const LV_COL=[0xcd7f32,0xd9d9e6,0xffd23f,0xe0115f,0x9ff0ff],LV_MAT=LV_COL.map(c=>new THREE.MeshPhysicalMaterial({color:c,metalness:.7,roughness:.18,clearcoat:1,emissive:c,emissiveIntensity:.15,envMapIntensity:.9}));
-const PED=new THREE.LatheGeometry([[0,0],[.45,0],[.45,.06],[.41,.08],[.41,.12],[.35,.14],[.31,.2],[.31,.24],[.37,.26],[.37,.3],[.22,.32],[.15,.36],[.12,.58],[.17,.62],[.21,.66],[0,.66]].map(q=>new THREE.Vector2(q[0],q[1])),40),TRIM1=new THREE.TorusGeometry(.43,.018,8,48),TRIM2=new THREE.TorusGeometry(.37,.016,8,48),GEM=new THREE.OctahedronGeometry(.042);
+const GEM=new THREE.OctahedronGeometry(.042);
 const add=(geo,mat,x=0,y=0,z=0,p=scene)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;p.add(m);return m};
 const wx=c=>c-5.5,wz=r=>r-3.5;let FELT=null;
 {const t=document.createElement('canvas');t.width=1200;t.height=800;
@@ -490,19 +490,9 @@ function symMesh(t){const g=new THREE.Group();
   else if(t==='crystal'){g.add(symMesh('bell'));const d=symMesh('dia');d.scale.setScalar(.6);d.position.y=.45;g.add(d)}
   else{add(SEVEN,MAT.red,0,0,.02,g);const bp=add(SEVEN,MAT.gold,0,-.005,-.03,g);bp.scale.set(1.14,1.1,.6)}
   return g}
-const GEO={base:new THREE.CylinderGeometry(.36,.42,.26,28),ring:new THREE.TorusGeometry(.38,.03,8,40),post:new THREE.CylinderGeometry(.1,.15,.32,16),pip:new THREE.SphereGeometry(.045,10,8),orb:new THREE.SphereGeometry(.07,14,10),
-  halo:new THREE.TorusGeometry(.42,.02,8,48),mark:new THREE.ConeGeometry(.09,.2,12),shot:new THREE.SphereGeometry(.08,12,8),big:new THREE.SphereGeometry(.14,14,10),card:new THREE.BoxGeometry(.16,.02,.22),
-  part:new THREE.BoxGeometry(.07,.07,.07),bar:new THREE.PlaneGeometry(1,.07),bub:new THREE.SphereGeometry(1,24,16),crown:new THREE.CylinderGeometry(.22,.28,.2,8,1,true),chips:{}};
+const GEO={shot:new THREE.SphereGeometry(.08,12,8),big:new THREE.SphereGeometry(.14,14,10),card:new THREE.BoxGeometry(.16,.02,.22),
+  part:new THREE.BoxGeometry(.07,.07,.07),bar:new THREE.PlaneGeometry(1,.07),bub:new THREE.SphereGeometry(1,24,16),crown:new THREE.CylinderGeometry(.22,.28,.2,8,1,true)};
 const colMat={};const CM=c=>colMat[c]||(colMat[c]=M(c,{emissive:c,emissiveIntensity:.6}));
-function buildTower(t){if(t.g)scene.remove(t.g);const g=new THREE.Group();g.position.set(t.x,0,t.z);const myth=TYPES[t.t].myth;
-  add(PED,myth?MAT.wood2:BASEMAT,0,0,0,g);const trim=myth?MAT.myth:MAT.gold;for(const[gg,y]of[[TRIM1,.07],[TRIM2,.28]]){const r_=add(gg,trim,0,y,0,g);r_.rotation.x=Math.PI/2;r_.castShadow=false}
-  if(!myth)for(let i=0;i<5;i++){const a=i/5*Math.PI*2+Math.PI/2,gm=add(GEM,i<t.l?LV_MAT[t.l-1]:MAT.wood2,Math.cos(a)*.385,.13,Math.sin(a)*.385,g);gm.scale.set(1,1.4,1)}
-  add(new THREE.CylinderGeometry(.21,.21,.02,32),trim,0,.67,0,g);
-  const s=symMesh(t.t);s.position.y=.94;t.bs=myth?1.25:1+.1*(t.l-1);s.scale.setScalar(t.bs);g.add(s);t.sym=s;
-  if(t.l>=5||myth){const h=add(GEO.halo,myth?MAT.myth:LV_MAT[4],0,1.32,0,g);h.rotation.x=Math.PI/2;t.halo=h}else t.halo=null;
-  if(!myth&&t.l>=3&&t.path==null){const mk=add(GEO.mark,MAT.mark,0,1.62,0,g);mk.rotation.x=Math.PI;t.mark=mk}else t.mark=null;
-  t.orbs=t.gear.map(k=>add(GEO.orb,CM(GEAR[k].col),0,.9,0,g));
-  t.g=g;g.userData.tw=t;scene.add(g);disc('t:'+t.t)}
 // v13 · A-5 딜러 4종 멀티파츠 + 피벗 리그 (v10 잔재 청산) — 정면은 로컬 +Z
 function buildHero(){const h=S.hero,D=DEALERS[h.dealer]||DEALERS.classic;if(h.g)scene.remove(h.g);
   const g=new THREE.Group(),coat=OUTMAT,skin=tmat('heroSkin',()=>M(0xf1c9a0,{roughness:.6,metalness:0,envMapIntensity:.4})),shirt=MAT.white,black=MAT.black;
@@ -834,7 +824,8 @@ function kill(e,tw){if(e.dead)return;removeEnemy(e);if(S.dd&&S.dd.e===e)ddWin();
   if(e.k==='boss'){bossChips(e);giveGear(pick(GK,RL),'보스 전리품')}if(e.k==='gold')SX.coin(7);ui()}
 function heroXp(){const h=S.hero;if(!h||h.lv>=10)return;h.xp++;if(h.xp>=h.lv*8){h.xp=0;h.lv++;toast(`딜러 레벨 업! Lv${h.lv}${h.lv===3?' · 코인 샤워 해금':h.lv===5?' · 타임 스톱 해금':''}`);SX.levelUp();burst(h.x,1,h.z,20,'#e9b949')}heroUI();if(S.pick==='hero')infoUI()}
 function float(x,y,z,t,c){if(S.fl.length>40)return;const el=document.createElement('span');el.textContent=t;el.style.color=c;$('fl').appendChild(el);S.fl.push({el,v:new THREE.Vector3(x,y,z),life:.9})}
-function burst(x,y,z,n,c){const mt=CM(c);for(let i=0;i<n;i++){const m=new THREE.Mesh(GEO.part,mt);m.position.set(x,y,z);scene.add(m);const a=Math.random()*7,v=1+Math.random()*3;S.fx.push({m,life:.7+Math.random()*.4,max:1,vx:Math.cos(a)*v,vy:1+Math.random()*3,vz:Math.sin(a)*v,ty:'p'})}}
+const PPART=[],PCOIN=[]; // v13b · fx 파티클 풀 (재사용 → 처치·잭팟 때마다 new Mesh 안 함)
+function burst(x,y,z,n,c){const mt=CM(c);for(let i=0;i<n;i++){let m=PPART.pop();if(m){m.material=mt;m.visible=true;m.position.set(x,y,z);m.rotation.set(0,0,0);m.scale.setScalar(1);if(m.parent!==scene)scene.add(m)}else{m=new THREE.Mesh(GEO.part,mt);m.position.set(x,y,z);scene.add(m)}const a=Math.random()*7,v=1+Math.random()*3;S.fx.push({m,life:.7+Math.random()*.4,max:1,vx:Math.cos(a)*v,vy:1+Math.random()*3,vz:Math.sin(a)*v,ty:'p'})}}
 // v13 · A-6 사망 연출: 칩을 통째로 던지는 대신 앞면 데칼 팝 (풀 12, 머티리얼은 종류별 공유 → GC 0)
 const DECAL={n:12,pool:[],inited:false};
 function decalInit(){if(DECAL.inited)return;DECAL.inited=true;const geo=new THREE.PlaneGeometry(.52,.52);
@@ -851,7 +842,7 @@ function decalFx(dt){if(!DECAL.inited)return;for(const d of DECAL.pool){if(d.t<0
   d.vy-=7*dt;m.position.x+=d.vx*dt;m.position.y+=d.vy*dt;m.position.z+=d.vz*dt;m.rotation.x+=d.rx*dt;m.rotation.z+=d.rz*dt;
   const s=d.sz*(k<.25?easeBack(k/.25):1)*(1-k*k*.85);m.scale.setScalar(Math.max(.001,s));if(k>=1){d.t=-1;m.visible=false}}}
 const coinGeo=new THREE.CylinderGeometry(.11,.11,.025,18),coinMat=M(0xffd04a,{metalness:.9,roughness:.25,emissive:0x6a4200,emissiveIntensity:.8,envMapIntensity:1.4});
-function coinRain(n){if(GFX!=='high')n=Math.floor(n/2);for(let i=0;i<n;i++){const m=new THREE.Mesh(coinGeo,coinMat);m.castShadow=true;m.position.set((Math.random()-.5)*10,4+Math.random()*5,(Math.random()-.5)*7);m.rotation.set(Math.random()*6,0,Math.random()*6);scene.add(m);S.fx.push({m,ty:'coin',life:2.2+Math.random()*.6,max:2.8,vy:-Math.random()*2,sp:6+Math.random()*10})}}
+function coinRain(n){if(GFX!=='high')n=Math.floor(n/2);for(let i=0;i<n;i++){let m=PCOIN.pop();if(m){m.visible=true;m.scale.setScalar(1);if(m.parent!==scene)scene.add(m)}else{m=new THREE.Mesh(coinGeo,coinMat);m.castShadow=true;scene.add(m)}m.position.set((Math.random()-.5)*10,4+Math.random()*5,(Math.random()-.5)*7);m.rotation.set(Math.random()*6,0,Math.random()*6);S.fx.push({m,ty:'coin',life:2.2+Math.random()*.6,max:2.8,vy:-Math.random()*2,sp:6+Math.random()*10})}}
 function stamp(t,cls){const el=$('stamp');el.textContent=t;el.className='';void el.offsetWidth;el.className='go '+(cls||'')}
 function jackpotFx(mega){S.hitstop=.16;S.bulbFlash=2.6;S.zoomPulse=.35;if(S.hero)S.hero.tip=.7;stamp(mega?'MEGA JACKPOT':'JACKPOT!',mega?'mega':'');coinRain(mega?90:50);try{pfxJackpot(new THREE.Vector3(0,.4,.6),mega?90:60)}catch(e){}}
 let flyN=0;function coinFly(x,y,z){if(flyN>12||!S)return;const p=new THREE.Vector3(x,y,z).project(cam),b=cv.getBoundingClientRect(),tg=$('sCoin').getBoundingClientRect(),sx=b.left+(p.x+1)/2*b.width,sy=b.top+(1-p.y)/2*b.height;
@@ -926,7 +917,7 @@ function update(dt){feverTick(dt);odTick(dt);rlTick(dt);
     else if(f.ty==='die'){f.vy-=14*dt;f.m.position.y+=f.vy*dt;f.m.position.x+=f.vx*dt;f.m.rotation.x+=dt*16;f.m.scale.setScalar(Math.max(.01,a))}
     else if(f.ty==='coin'){f.vy-=12*dt;const P_=f.m.position;P_.y+=f.vy*dt;if(P_.y<.04){P_.y=.04;f.vy=-f.vy*.45}f.m.rotation.x+=f.sp*dt;f.m.rotation.z+=f.sp*.7*dt;if(f.life<.4)f.m.scale.setScalar(Math.max(.01,f.life/.4))}
     else f.m.material.opacity=a;
-    if(f.life<=0){scene.remove(f.m);if(f.own){f.m.material.dispose();f.m.geometry.dispose()}S.fx.splice(S.fx.indexOf(f),1)}}
+    if(f.life<=0){if(f.ty==='p'){f.m.visible=false;if(PPART.length<96)PPART.push(f.m);else scene.remove(f.m)}else if(f.ty==='coin'){f.m.visible=false;if(PCOIN.length<120)PCOIN.push(f.m);else scene.remove(f.m)}else{scene.remove(f.m);if(f.own){f.m.material.dispose();f.m.geometry.dispose()}}S.fx.splice(S.fx.indexOf(f),1)}}
   for(const f of [...S.fl]){f.life-=dt;f.v.y+=dt*.8;if(f.life<=0){f.el.remove();S.fl.splice(S.fl.indexOf(f),1)}}
   S.shake=Math.max(0,S.shake-dt);S.mega=Math.max(0,S.mega-dt)}
 
@@ -2701,7 +2692,8 @@ const sh=(o,c=true,r=true)=>{o.castShadow=c;o.receiveShadow=r;return o};
 // buildTower(t) — t.g를 새로 만들어 반환(호출부에서 scene.add). 드로우: 받침1+골드1+링1+포탑1+코어1+궤도1 = 6 (low 5, 장비 마크 +1)
 function buildTower(t){const type=t.t,col=TCOL[type]||0xffffff,myth=!!TMYTH[type],low=LOW(),l=Math.max(1,Math.min(5,t.l|0||1)),g=new THREE.Group();
   g.position.set(t.x,0,t.z);if(t.c==null)t.c=Math.random()*6.28;if(t.r==null)t.r=Math.random()*6.28;if(t.bs==null)t.bs=1.5+l*.05;
-  g.add(sh(new THREE.Mesh(towerBaseGeo(myth,t.t),vpbr('darkMetal'))));
+  const bcos=myth?null:COS[P.sel.cos.base]; // v13+ 받침 스킨 복구: 외형 '타워 받침'을 받침 재질에 반영
+  g.add(sh(new THREE.Mesh(towerBaseGeo(myth,t.t),bcos?vpbr('darkMetal',{color:bcos.col,metalness:bcos.metal?.85:.12,roughness:bcos.metal?.3:.5,envMapIntensity:bcos.metal?1.15:.45}):vpbr('darkMetal'))));
   g.add(sh(new THREE.Mesh(towerGoldGeo(myth),vpbr(myth?'roseGold':'gold')),true,false));
   const ring=new THREE.Mesh(towerRingGeo(l),towerGlow(col));g.add(ring);
   const yaw=new THREE.Group();yaw.position.y=TY.turret;g.add(yaw);const gun=sh(new THREE.Mesh(towerTurretGeo(type,t.path,l),vpbr('gunmetal')),true,false);yaw.add(gun);
